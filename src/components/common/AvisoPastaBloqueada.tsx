@@ -1,37 +1,13 @@
-import { useState } from "react";
-import { AlertTriangle, Check, Copy } from "lucide-react";
-import { COMANDO_DESFAZER, COMANDO_INSTALAR, PASTA_ESPELHO } from "@/data/espelhoKovaaks";
+import { AlertTriangle } from "lucide-react";
 
 /** Caminho padrão da pasta stats quando a Steam está instalada no lugar de sempre. */
 export const CAMINHO_PADRAO_STATS = String.raw`C:\Program Files (x86)\Steam\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats`;
 
-function BotaoCopiar({ texto, rotulo }: { texto: string; rotulo: string }) {
-  const [copiado, setCopiado] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(texto);
-          setCopiado(true);
-          setTimeout(() => setCopiado(false), 2500);
-        } catch {
-          /* sem permissão de área de transferência: o texto aparece logo abaixo para copiar à mão */
-        }
-      }}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 font-semibold text-amber-300 transition-colors hover:bg-amber-500/25"
-    >
-      {copiado ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-      {copiado ? "Copiado!" : rotulo}
-    </button>
-  );
-}
-
 /**
  * Chrome e Edge recusam (por segurança) qualquer pasta dentro de Program Files no seletor de pastas,
  * e também quando ela é arrastada ou acessada por atalho. Como a pasta stats do KovaaK's fica lá na
- * instalação padrão da Steam, explicamos as duas saídas: mover o jogo (quem tem outro disco) ou o
- * espelho automático (quem só tem o C:).
+ * instalação padrão da Steam, explicamos as duas saídas: mover o jogo (quem tem outro disco) ou enviar
+ * a pasta depois de cada treino (quem só tem o C:).
  * `destaque` abre o passo a passo e chama a atenção (usado quando o seletor falhou ou foi fechado).
  */
 export default function AvisoPastaBloqueada({ destaque = false }: { destaque?: boolean }) {
@@ -72,56 +48,26 @@ export default function AvisoPastaBloqueada({ destaque = false }: { destaque?: b
             </li>
             <li>
               Volte aqui e clique em <strong>Escolher a pasta stats</strong>:{" "}
-              <code className="break-all">D:\SteamLibrary\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats</code>.
+              <code className="break-all">D:\SteamLibrary\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats</code>. Daí
+              em diante a <strong>sincronização automática</strong> funciona: o ValkAim lê os treinos novos sempre que você
+              abre o site ou volta para a aba.
             </li>
           </ol>
         </div>
 
         <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5">
-          <p className="font-semibold text-amber-300">Só tem o disco C:? Ligue o espelho automático:</p>
+          <p className="font-semibold text-amber-300">Só tem o disco C:? Use "Enviar a pasta stats":</p>
           <p>
-            Um comando do Windows copia os CSVs do KovaaK's, a cada minuto, para uma pasta que o navegador libera. Ele roda
-            escondido, liga junto com o Windows e não mexe nos arquivos do jogo. Faz uma vez só.
+            O envio de pasta comum não cai nesse bloqueio. Depois de treinar, clique em <strong>Enviar a pasta stats</strong>{" "}
+            (aqui embaixo), escolha a pasta stats e confirme. O navegador costuma abrir direto na última pasta usada, e as
+            runs que já estavam salvas são puladas, então só entram as novas.
           </p>
-          <ol className="list-decimal space-y-1.5 pl-5">
-            <li>
-              <BotaoCopiar texto={COMANDO_INSTALAR} rotulo="Copiar comando" />
-            </li>
-            <li>
-              Aperte a tecla <strong>Windows</strong>, digite <strong>PowerShell</strong> e abra (não precisa ser como
-              administrador). Cole com <strong>Ctrl+V</strong> ou botão direito e aperte <strong>Enter</strong>.
-            </li>
-            <li>
-              Volte aqui, clique em <strong>Escolher a pasta stats</strong> e escolha{" "}
-              <code className="break-all">{PASTA_ESPELHO}</code>. O comando já deixa esse caminho copiado: é só colar na
-              barra de endereço do seletor.
-            </li>
-          </ol>
-          <details className="text-muted-foreground">
-            <summary className="cursor-pointer">Ver o que o comando faz / como desligar</summary>
-            <div className="mt-2 space-y-2">
-              <p>
-                Ele cria a pasta <code>ValkAim</code> no seu usuário, salva o script <code>espelho-kovaaks.ps1</code> e
-                coloca esse script para iniciar com o Windows. O script acha a pasta stats pela Steam e usa o{" "}
-                <code>robocopy</code> (que já vem no Windows) para copiar só os CSVs novos.
-              </p>
-              <pre className="max-h-48 overflow-auto whitespace-pre rounded-lg bg-black/30 p-2 font-mono text-[10px] leading-snug">
-                {COMANDO_INSTALAR}
-              </pre>
-              <p>Para desligar, cole este no PowerShell (a pasta com os CSVs copiados continua lá):</p>
-              <BotaoCopiar texto={COMANDO_DESFAZER} rotulo="Copiar comando para desligar" />
-            </div>
-          </details>
+          <p className="text-muted-foreground">
+            A diferença é que o navegador não deixa o site lembrar essa pasta, por isso é preciso enviar de novo a cada
+            treino. A sincronização automática só funciona com a pasta fora de Program Files.
+          </p>
         </div>
 
-        <p>
-          Nos dois casos, com a pasta escolhida a <strong>sincronização automática</strong> funciona: o ValkAim lê os treinos
-          novos sempre que você abre o site ou volta para a aba.
-        </p>
-        <p className="text-muted-foreground">
-          Sem configurar nada, dá para usar <strong>Enviar a pasta stats</strong> depois de cada treino: escolha a pasta e
-          confirme. As runs que já estavam salvas são ignoradas.
-        </p>
       </div>
     </details>
   );
