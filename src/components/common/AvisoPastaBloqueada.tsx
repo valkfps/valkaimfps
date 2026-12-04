@@ -56,7 +56,12 @@ export default function AvisoPastaBloqueada({ destaque = false }: { destaque?: b
         </div>
 
         <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5">
-          <p className="font-semibold text-amber-300">Só tem o disco C:? Use "Enviar a pasta stats":</p>
+          <p className="font-semibold text-amber-300">Só tem o disco C:? Sincronize pela sua conta do KovaaK's:</p>
+          <p>
+            Em <strong>Ou sincronize pela sua conta do KovaaK's</strong> (aqui embaixo), coloque o seu usuário do site
+            kovaaks.com. O ValkAim busca as runs novas sozinho, sem precisar da pasta.
+          </p>
+          <p className="font-semibold text-amber-300">Ou use "Enviar a pasta stats":</p>
           <p>
             O envio de pasta comum não cai nesse bloqueio. Depois de treinar, clique em <strong>Enviar a pasta stats</strong>{" "}
             (aqui embaixo), escolha a pasta stats e confirme. O navegador costuma abrir direto na última pasta usada, e as

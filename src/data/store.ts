@@ -72,7 +72,7 @@ export interface KovaaksRun {
   fov?: number | null;
   dpi?: number | null;
   hash?: string | null;
-  /** Versão do leitor de Stats.csv que gerou a run (2 = leitura completa). */
+  /** Versão do leitor de Stats.csv que gerou a run (2 = leitura completa; 0 = veio da conta do KovaaK's pela API). */
   leitura?: number;
 }
 

@@ -1,6 +1,6 @@
 /**
  * Sincronização automática: ao abrir o site (e ao voltar para a aba), lê de novo as pastas do
- * KovaaK's, do Aim Lab e do Aimbeast que a pessoa já escolheu (e as partidas da HenrikDev, se configurada), desde que o navegador já tenha liberado a
+ * KovaaK's, do Aim Lab e do Aimbeast que a pessoa já escolheu (e a conta do KovaaK's e as partidas da HenrikDev, se configuradas), desde que o navegador já tenha liberado a
  * leitura sem perguntar (no Chrome/Edge, opção "Permitir em todas as visitas"). Se o navegador
  * pedir permissão, não faz nada: a pessoa clica em "Sincronizar agora" nas configurações.
  */
@@ -9,6 +9,7 @@ import { pastaLembrada, permissaoJaDada, sincronizarPasta } from "./kovaaks";
 import { pastaAimlabLembrada, sincronizarPastaAimlab } from "./aimlab";
 import { pastaAimbeastLembrada, sincronizarPastaAimbeast } from "./aimbeast";
 import { sincronizarHenrikSeConfigurado } from "./henrikdev";
+import { sincronizarKovaaksContaSeConfigurado } from "./kovaaksApi";
 
 export interface UltimaAutoSync {
   quando: string;
@@ -45,6 +46,12 @@ export async function sincronizarSozinho(): Promise<UltimaAutoSync | null> {
       } catch (e) {
         console.warn("Sincronização automática do KovaaK's falhou:", e);
       }
+    }
+    try {
+      const n = await sincronizarKovaaksContaSeConfigurado();
+      if (n !== null) r.kovaaks = (r.kovaaks ?? 0) + n;
+    } catch (e) {
+      console.warn("Sincronização automática pela conta do KovaaK's falhou:", e);
     }
     const pa = await pastaAimlabLembrada();
     if (pa && (await permissaoJaDada(pa))) {

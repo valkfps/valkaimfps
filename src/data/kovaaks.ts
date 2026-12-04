@@ -214,7 +214,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
   return alterar((d) => {
     const porArquivo = new Map<string, KovaaksRun>();
     for (const k of d.kovaaks) if (k.arquivo) porArquivo.set(k.arquivo, k);
-    const porChave = new Set(d.kovaaks.map((k) => `${k.scenario_name}|${k.date}|${k.score}`));
+    const porChave = new Map<string, KovaaksRun>(d.kovaaks.map((k) => [`${k.scenario_name}|${k.date}|${k.score}`, k]));
     const melhor = new Map<string, number>();
     for (const k of d.kovaaks) melhor.set(k.scenario_name, Math.max(melhor.get(k.scenario_name) ?? 0, k.score));
 
@@ -234,11 +234,17 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
         continue;
       }
       const chave = `${r.scenario_name}|${r.date}|${r.score}`;
-      if (porChave.has(chave)) {
-        repetidos++;
+      const mesma = porChave.get(chave);
+      if (mesma) {
+        if (mesma.leitura === 0 && r.leitura > 0) {
+          // Run que veio da conta do KovaaK's (API): o CSV completa tiros, acertos e dano
+          const { date: _d, ...detalhes } = r;
+          Object.assign(mesma, detalhes);
+          porArquivo.set(r.arquivo, mesma);
+          atualizados++;
+        } else repetidos++;
         continue;
       }
-      porChave.add(chave);
       const anterior = melhor.get(r.scenario_name);
       if (anterior === undefined || r.score > anterior) {
         recordes.set(r.scenario_name, Math.max(recordes.get(r.scenario_name) ?? 0, r.score));
@@ -247,6 +253,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
       const run: KovaaksRun = { id: novoId(), ...r };
       d.kovaaks.push(run);
       porArquivo.set(r.arquivo, run);
+      porChave.set(chave, run);
       novos++;
     }
     return {
