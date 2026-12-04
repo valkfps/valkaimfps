@@ -28,6 +28,7 @@ const PRIMEIRA_VEZ = 30;
 /** Teto de cenários buscados por sincronização; o resto fica para a próxima. */
 const MAX_POR_VEZ = 60;
 const INTERVALO_AUTO_MS = 15 * 60 * 1000;
+const ATRASO_ENVIO_MS = 2000;
 
 export interface ConfigKovaaksConta {
   usuario: string;
@@ -135,8 +136,9 @@ export function runDaApi(cenario: string, u: UltimaRun): RunLida | null {
   const epoch = Number(a.epoch);
   const score = Number(a.score ?? u.score);
   if (!Number.isFinite(epoch) || !(score > 0)) return null;
-  // O Stats.csv tem o horário local do PC no fim da run; o navegador está no mesmo fuso.
-  const t = new Date(epoch);
+  // O Stats.csv tem o horário local do PC no fim da run; o navegador está no mesmo fuso. O epoch da
+  // API é o envio do score, ~2 s depois do fim (conferido com os CSVs: 23.05.36 no arquivo, 23:05:38 na API).
+  const t = new Date(epoch - ATRASO_ENVIO_MS);
   const date = `${t.getFullYear()}-${dois(t.getMonth() + 1)}-${dois(t.getDate())}`;
   const arquivo =
     `${cenario} - Challenge - ${t.getFullYear()}.${dois(t.getMonth() + 1)}.${dois(t.getDate())}-` +
@@ -211,7 +213,8 @@ export async function sincronizarKovaaksConta(cfg = configKovaaksConta()): Promi
     const maisJogados = [...atuais].sort((a, b) => b[1] - a[1]).slice(0, PRIMEIRA_VEZ).map(([n]) => n);
     alvo = [...new Set([...maisJogados, ...[...recentes].filter((n) => atuais.has(n))])];
   } else {
-    alvo = [...atuais].filter(([n, plays]) => antes[n] !== plays).map(([n]) => n);
+    // Só conta como novo se o total SUBIU: o site às vezes devolve um total antigo (cache), que oscila.
+    alvo = [...atuais].filter(([n, plays]) => plays > (antes[n] ?? -1)).map(([n]) => n);
   }
   const agora = alvo.slice(0, MAX_POR_VEZ);
   const depois = new Set(alvo.slice(MAX_POR_VEZ));
@@ -239,7 +242,7 @@ export async function sincronizarKovaaksConta(cfg = configKovaaksConta()): Promi
 
   // Guarda as contagens; as que ficaram para depois mantêm o valor antigo para entrar na próxima.
   const contagens: Record<string, number> = {};
-  for (const [n, plays] of atuais) contagens[n] = depois.has(n) ? (antes?.[n] ?? -1) : plays;
+  for (const [n, plays] of atuais) contagens[n] = depois.has(n) ? (antes?.[n] ?? -1) : Math.max(plays, antes?.[n] ?? 0);
   salvarConfigKovaaksConta({ ...cfg, contagens, ultima: new Date().toISOString() });
   return { ...res, cenarios: agora.length, pendentes: depois.size };
 }
