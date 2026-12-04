@@ -33,6 +33,7 @@ import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import InstalarApp from "@/components/common/InstalarApp";
 import AvisoPastaBloqueada from "@/components/common/AvisoPastaBloqueada";
+import KovaaksConta from "@/components/common/KovaaksConta";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -713,6 +714,8 @@ export default function Settings() {
               )}
             </div>
           )}
+
+          <KovaaksConta avisar={avisar} aoSincronizar={recarregar} />
         </section>
 
         {/* ── Aim Lab ── */}

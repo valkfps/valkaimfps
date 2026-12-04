@@ -210,11 +210,18 @@ function arquivosCompletos(): Set<string> {
   );
 }
 
+/** Horário (ms, local) do fim da run pelo nome "... - AAAA.MM.DD-HH.MM.SS Stats.csv". */
+export function fimDoArquivo(nome: string | null | undefined): number | null {
+  const m = nome?.match(/(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}) Stats\.csv$/i);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+}
+
 export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): ResultadoImportacao {
   return alterar((d) => {
     const porArquivo = new Map<string, KovaaksRun>();
     for (const k of d.kovaaks) if (k.arquivo) porArquivo.set(k.arquivo, k);
-    const porChave = new Set(d.kovaaks.map((k) => `${k.scenario_name}|${k.date}|${k.score}`));
+    const porChave = new Map<string, KovaaksRun>(d.kovaaks.map((k) => [`${k.scenario_name}|${k.date}|${k.score}`, k]));
     const melhor = new Map<string, number>();
     for (const k of d.kovaaks) melhor.set(k.scenario_name, Math.max(melhor.get(k.scenario_name) ?? 0, k.score));
 
@@ -234,11 +241,20 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
         continue;
       }
       const chave = `${r.scenario_name}|${r.date}|${r.score}`;
-      if (porChave.has(chave)) {
-        repetidos++;
+      const mesma = porChave.get(chave);
+      // Mesmo cenário, dia e score, mas fins de run bem diferentes: são duas runs de verdade.
+      const fimA = fimDoArquivo(mesma?.arquivo);
+      const fimB = fimDoArquivo(r.arquivo);
+      if (mesma && !(fimA !== null && fimB !== null && Math.abs(fimA - fimB) > 5000)) {
+        if (mesma.leitura === 0 && r.leitura > 0) {
+          // Run que veio da conta do KovaaK's (API): o CSV completa tiros, acertos e dano
+          const { date: _d, ...detalhes } = r;
+          Object.assign(mesma, detalhes);
+          porArquivo.set(r.arquivo, mesma);
+          atualizados++;
+        } else repetidos++;
         continue;
       }
-      porChave.add(chave);
       const anterior = melhor.get(r.scenario_name);
       if (anterior === undefined || r.score > anterior) {
         recordes.set(r.scenario_name, Math.max(recordes.get(r.scenario_name) ?? 0, r.score));
@@ -247,6 +263,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
       const run: KovaaksRun = { id: novoId(), ...r };
       d.kovaaks.push(run);
       porArquivo.set(r.arquivo, run);
+      porChave.set(chave, run);
       novos++;
     }
     return {
