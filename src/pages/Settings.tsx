@@ -146,6 +146,7 @@ export default function Settings() {
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
   const kovaaksInput = useRef<HTMLInputElement>(null);
+  const kovaaksPastaInput = useRef<HTMLInputElement | null>(null);
 
   const recarregar = async () => {
     setMetas((await getRoutineConfig()) as unknown as Metas);
@@ -655,7 +656,28 @@ export default function Settings() {
 
           {suportaPasta() && (!pasta || dicaPasta) && <AvisoPastaBloqueada destaque={dicaPasta} />}
 
-          <div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => kovaaksPastaInput.current?.click()}
+              disabled={kovaaksOcupado}
+              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+            >
+              <Upload className="w-3.5 h-3.5" /> Enviar a pasta stats
+            </button>
+            <input
+              ref={(el) => {
+                kovaaksPastaInput.current = el;
+                // Envio de pasta comum (sem lembrar): o navegador não aplica o bloqueio de Program Files aqui.
+                if (el) el.setAttribute("webkitdirectory", "");
+              }}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                handleArquivosKovaaks(e.target.files);
+                e.target.value = "";
+              }}
+            />
             <button
               onClick={() => kovaaksInput.current?.click()}
               disabled={kovaaksOcupado}
