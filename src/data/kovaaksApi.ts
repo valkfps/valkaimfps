@@ -16,7 +16,7 @@
  *     detalhes (tiros, acertos, dano) que a API não traz.
  */
 
-import { duracaoDaRun, gravarRuns, type ResultadoImportacao, type RunLida } from "./kovaaks";
+import { duracaoDaRun, fimDoArquivo, gravarRuns, type ResultadoImportacao, type RunLida } from "./kovaaks";
 import { getDados, gravarAgora } from "./store";
 
 const API = "https://kovaaks.com/webapp-backend";
@@ -165,18 +165,11 @@ export function runDaApi(cenario: string, u: UltimaRun): RunLida | null {
   };
 }
 
-/** Horário (ms) do fim da run pelo nome do arquivo "... - AAAA.MM.DD-HH.MM.SS Stats.csv". */
-function fimPeloArquivo(nome: string | null | undefined): number | null {
-  const m = nome?.match(/(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}) Stats\.csv$/i);
-  if (!m) return null;
-  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
-}
-
 /** Tira as runs que já estão salvas (mesmo cenário, fim com até 5 s de diferença e mesmo score). */
 function semRepetidas(runs: RunLida[]): { novas: RunLida[]; repetidas: number } {
   const porCenario = new Map<string, { fim: number; score: number }[]>();
   for (const k of getDados().kovaaks) {
-    const fim = fimPeloArquivo(k.arquivo);
+    const fim = fimDoArquivo(k.arquivo);
     if (fim === null) continue;
     const l = porCenario.get(k.scenario_name) ?? [];
     l.push({ fim, score: k.score });
@@ -185,7 +178,7 @@ function semRepetidas(runs: RunLida[]): { novas: RunLida[]; repetidas: number } 
   const novas: RunLida[] = [];
   let repetidas = 0;
   for (const r of runs) {
-    const fim = fimPeloArquivo(r.arquivo)!;
+    const fim = fimDoArquivo(r.arquivo)!;
     const igual = porCenario
       .get(r.scenario_name)
       ?.some((x) => Math.abs(x.fim - fim) <= 5000 && Math.abs(x.score - r.score) < 0.01);

@@ -210,6 +210,13 @@ function arquivosCompletos(): Set<string> {
   );
 }
 
+/** Horário (ms, local) do fim da run pelo nome "... - AAAA.MM.DD-HH.MM.SS Stats.csv". */
+export function fimDoArquivo(nome: string | null | undefined): number | null {
+  const m = nome?.match(/(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2}) Stats\.csv$/i);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+}
+
 export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): ResultadoImportacao {
   return alterar((d) => {
     const porArquivo = new Map<string, KovaaksRun>();
@@ -235,7 +242,10 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
       }
       const chave = `${r.scenario_name}|${r.date}|${r.score}`;
       const mesma = porChave.get(chave);
-      if (mesma) {
+      // Mesmo cenário, dia e score, mas fins de run bem diferentes: são duas runs de verdade.
+      const fimA = fimDoArquivo(mesma?.arquivo);
+      const fimB = fimDoArquivo(r.arquivo);
+      if (mesma && !(fimA !== null && fimB !== null && Math.abs(fimA - fimB) > 5000)) {
         if (mesma.leitura === 0 && r.leitura > 0) {
           // Run que veio da conta do KovaaK's (API): o CSV completa tiros, acertos e dano
           const { date: _d, ...detalhes } = r;
