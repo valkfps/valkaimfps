@@ -68,6 +68,7 @@ const LISTAS_COM_ID = [
   "kovaaks",
   "aimlab",
   "aimbeast",
+  "easyaim",
   "partidas",
   "reacao",
   "mentalidade",
@@ -82,9 +83,9 @@ export function mesclar3(base: ValkData, local: ValkData, remoto: ValkData): Val
   for (const nome of LISTAS_COM_ID) {
     const porId = (l: { id: number }[]) => new Map(l.map((x) => [String(x.id), x]));
     (r as unknown as Record<string, unknown[]>)[nome] = mesclarMapa(
-      porId(base[nome] as { id: number }[]),
-      porId(local[nome] as { id: number }[]),
-      porId(remoto[nome] as { id: number }[]),
+      porId((base[nome] ?? []) as { id: number }[]),
+      porId((local[nome] ?? []) as { id: number }[]),
+      porId((remoto[nome] ?? []) as { id: number }[]),
       (l, rem) => [l, { ...rem, id: proximo++ }],
     );
   }

@@ -99,6 +99,23 @@ export interface AimbeastRun {
   chave?: string | null;
 }
 
+export interface EasyAimRun {
+  id: number;
+  date: string;
+  scenario_name: string;
+  score: number;
+  accuracy?: number | null;
+  /** Tempo médio de reação (ms), como o EasyAim mostra. */
+  reaction_ms?: number | null;
+  play_time_minutes: number;
+  /** Id do cenário no EasyAim. */
+  scenario_id?: number | null;
+  /** Fim da run (ISO). */
+  fim?: string | null;
+  /** "<usuário>|<fim em segundos>", para não importar duas vezes. */
+  chave?: string | null;
+}
+
 export interface Partida {
   id: number;
   date: string;
@@ -171,6 +188,7 @@ export interface ValkData {
   kovaaks: KovaaksRun[];
   aimlab: AimlabRun[];
   aimbeast: AimbeastRun[];
+  easyaim: EasyAimRun[];
   partidas: Partida[];
   reacao: SessaoReacao[];
   mentalidade: RegistroMentalidade[];
@@ -256,6 +274,7 @@ export function dadosVazios(): ValkData {
     kovaaks: [],
     aimlab: [],
     aimbeast: [],
+    easyaim: [],
     partidas: [],
     reacao: [],
     mentalidade: [],
@@ -504,19 +523,20 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
     versao: VERSAO,
     metas: { ...base.metas, ...(bruto.metas ?? {}) },
   };
-  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
+  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "easyaim", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
     if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
   }
   d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
   d.kovaaks = d.kovaaks.map((k) => ({ ...k, play_time_minutes: Number(k.play_time_minutes) || 1 }));
   d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.aimbeast = d.aimbeast.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
+  d.easyaim = d.easyaim.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.alongamento = rotinaValida(bruto.alongamento);
   if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
     0,
-    ...[d.kovaaks, d.aimlab, d.aimbeast, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
+    ...[d.kovaaks, d.aimlab, d.aimbeast, d.easyaim, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
       (l as { id: number }[]).map((x) => Number(x.id) || 0),
     ),
   );
@@ -587,6 +607,7 @@ export function juntarEm(d: ValkData, novo: ValkData): number {
   juntar(d.kovaaks, novo.kovaaks, (x) => `${x.scenario_name}|${x.date}|${x.score}`);
   juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
   juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
+  juntar(d.easyaim, novo.easyaim ?? [], (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
   juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
   juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
   juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
@@ -650,6 +671,7 @@ export const AREAS_CSV: { chave: keyof ValkData; nome: string }[] = [
   { chave: "kovaaks", nome: "KovaaK's" },
   { chave: "aimlab", nome: "Aim Lab" },
   { chave: "aimbeast", nome: "Aimbeast" },
+  { chave: "easyaim", nome: "EasyAim" },
   { chave: "partidas", nome: "Partidas" },
   { chave: "reacao", nome: "Teste de reação" },
   { chave: "mentalidade", nome: "Mentalidade" },

@@ -57,7 +57,7 @@ export function runsDoCenario(d: ValkData, chave: string, macro: Macro | null): 
     const q = a.accuracy == null ? null : a.accuracy > 1 ? a.accuracy / 100 : a.accuracy;
     out.push({ id: a.id, date: a.date, score: a.score, qualidade: q });
   }
-  for (const a of d.aimbeast) {
+  for (const a of [...d.aimbeast, ...d.easyaim]) {
     if (chaveCenario(a.scenario_name) !== chave) continue;
     const q = a.accuracy == null ? null : a.accuracy > 1 ? a.accuracy / 100 : a.accuracy;
     out.push({ id: a.id, date: a.date, score: a.score, qualidade: q });

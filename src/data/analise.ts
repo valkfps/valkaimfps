@@ -15,7 +15,7 @@ import {
   type Tag,
 } from "./taxonomia";
 
-export type Software = "KovaaK's" | "Aim Lab" | "Aimbeast";
+export type Software = "KovaaK's" | "Aim Lab" | "Aimbeast" | "EasyAim";
 
 export interface LinhaCenario {
   /** Nome normalizado; é a chave das escolhas manuais. */
@@ -44,6 +44,7 @@ export function cenariosNoPeriodo(d: ValkData, desde: string | null): LinhaCenar
     ["KovaaK's", d.kovaaks.map((k) => ({ date: k.date, nome: k.scenario_name, score: k.score, minutos: k.play_time_minutes, tiros: k.tiros, kills: k.kills }))],
     ["Aim Lab", d.aimlab.map((a) => ({ date: a.date, nome: a.task_name, score: a.score, minutos: a.play_time_minutes }))],
     ["Aimbeast", d.aimbeast.map((a) => ({ date: a.date, nome: a.scenario_name, score: a.score, minutos: a.play_time_minutes }))],
+    ["EasyAim", d.easyaim.map((a) => ({ date: a.date, nome: a.scenario_name, score: a.score, minutos: a.play_time_minutes }))],
   ];
 
   const linhas: LinhaCenario[] = [];

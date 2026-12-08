@@ -90,6 +90,7 @@ import {
   sincronizarPastaAimbeast,
   type ResultadoAimbeast,
 } from "@/data/aimbeast";
+import { CAMINHO_EASYAIM, PASTA_EASYAIM, importarArquivosEasyAim, type ResultadoEasyAim } from "@/data/easyaim";
 import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
 
@@ -110,6 +111,7 @@ function contar(d: ValkData) {
     ["runs do KovaaK's", d.kovaaks.length],
     ["runs do Aim Lab", d.aimlab.length],
     ["runs do Aimbeast", d.aimbeast.length],
+    ["runs do EasyAim", d.easyaim.length],
     ["partidas", d.partidas.length],
     ["testes de reação", d.reacao.length],
     ["registros de mentalidade", d.mentalidade.length],
@@ -143,6 +145,12 @@ export default function Settings() {
   const [aimbeastOcupado, setAimbeastOcupado] = useState(false);
   const [resultadoAimbeast, setResultadoAimbeast] = useState<ResultadoAimbeast | null>(null);
   const aimbeastInput = useRef<HTMLInputElement>(null);
+
+  const [easyaimOcupado, setEasyaimOcupado] = useState(false);
+  const [resultadoEasyaim, setResultadoEasyaim] = useState<ResultadoEasyAim | null>(null);
+  const easyaimPastaInput = useRef<HTMLInputElement>(null);
+  const easyaimArquivosInput = useRef<HTMLInputElement>(null);
+  const [caminhoCopiado, setCaminhoCopiado] = useState(false);
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
@@ -328,6 +336,31 @@ export default function Settings() {
     return rodarAimlab(() => sincronizarPastaAimlab(h));
   };
 
+  /* ─── EasyAim ─── */
+
+  const rodarEasyaim = async (files: File[]) => {
+    try {
+      setEasyaimOcupado(true);
+      const r = await importarArquivosEasyAim(files);
+      setResultadoEasyaim(r);
+      avisar("ok", `EasyAim: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+    } catch (e) {
+      if (!cancelado(e)) avisar("erro", msgErro(e));
+    } finally {
+      setEasyaimOcupado(false);
+    }
+  };
+
+  const copiarCaminhoEasyaim = async () => {
+    try {
+      await navigator.clipboard.writeText(CAMINHO_EASYAIM);
+      setCaminhoCopiado(true);
+      setTimeout(() => setCaminhoCopiado(false), 2000);
+    } catch {
+      /* sem área de transferência: a pessoa copia à mão */
+    }
+  };
+
   /* ─── Aimbeast ─── */
 
   const rodarAimbeast = async (fn: () => Promise<ResultadoAimbeast>) => {
@@ -383,7 +416,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab e Aimbeast, metas e aquecimento" />
+      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab, Aimbeast e EasyAim, metas e aquecimento" />
 
       <div className="p-6 max-w-4xl space-y-6">
         {aviso && (
@@ -965,6 +998,97 @@ export default function Settings() {
                 <div className="text-emerald-400">
                   Recordes: {resultadoAimbeast.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
                   {resultadoAimbeast.recordes.length > 8 ? ` e mais ${resultadoAimbeast.recordes.length - 8}` : ""}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* ── EasyAim ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <FolderOpen className="w-5 h-5 text-rose-400" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar do EasyAim</h3>
+              <p className="text-xs text-muted-foreground">
+                Lê as runs que o EasyAim guarda no seu PC (score, precisão, reação e duração). Nada é enviado.
+              </p>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground space-y-1.5">
+            <p>
+              O EasyAim só salva as runs com a <strong>conta logada</strong> (login pela Steam). Runs jogadas como
+              convidado não ficam guardadas.
+            </p>
+            <p>
+              Onde fica: clique em “Enviar a pasta do EasyAim”, cole{" "}
+              <button onClick={copiarCaminhoEasyaim} className="underline decoration-dotted text-rose-300" title="Copiar o caminho">
+                <code>{CAMINHO_EASYAIM}</code>
+              </button>{" "}
+              {caminhoCopiado ? <span className="text-emerald-400">(copiado)</span> : null} na barra de endereço da janela,
+              aperte Enter e escolha a pasta <code>{PASTA_EASYAIM}</code>. O navegador vai perguntar se pode enviar os
+              arquivos: pode confirmar, eles são lidos só aqui no navegador.
+            </p>
+            <p>
+              Por que não dá para lembrar a pasta como no Aimbeast: o Chrome e o Edge não deixam sites abrirem pastas dentro
+              de AppData. Então é só repetir o envio quando quiser atualizar (as runs repetidas são ignoradas).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => easyaimPastaInput.current?.click()}
+              disabled={easyaimOcupado}
+              className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+            >
+              {easyaimOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+              Enviar a pasta do EasyAim
+            </button>
+            <button
+              onClick={() => easyaimArquivosInput.current?.click()}
+              disabled={easyaimOcupado}
+              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+              title="Dentro da pasta, selecione tudo com Ctrl+A"
+            >
+              <Upload className="w-3.5 h-3.5" /> Ou selecionar os arquivos (Ctrl+A)
+            </button>
+            <input
+              ref={(el) => {
+                easyaimPastaInput.current = el;
+                if (el) el.setAttribute("webkitdirectory", "");
+              }}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const files = e.target.files ? [...e.target.files] : [];
+                if (files.length) rodarEasyaim(files);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={easyaimArquivosInput}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const files = e.target.files ? [...e.target.files] : [];
+                if (files.length) rodarEasyaim(files);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {resultadoEasyaim && (
+            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
+              <div>
+                {resultadoEasyaim.lidos} run(s) no EasyAim: <strong>{resultadoEasyaim.novos} nova(s)</strong>,{" "}
+                {resultadoEasyaim.repetidos} já salvas.
+              </div>
+              {resultadoEasyaim.recordes.length > 0 && (
+                <div className="text-emerald-400">
+                  Recordes: {resultadoEasyaim.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
+                  {resultadoEasyaim.recordes.length > 8 ? ` e mais ${resultadoEasyaim.recordes.length - 8}` : ""}
                 </div>
               )}
             </div>
