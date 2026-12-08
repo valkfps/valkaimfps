@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A0A0D" />
+  <title>Setup do Valk — periféricos testados</title>
+  <meta name="description" content="Os periféricos que o Valk testou e recomenda para mira, com os links das lojas." />
+  <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg" />
+  <link rel="preload" href="/setup/fontes/inter-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/setup/setup.css" />
+</head>
+<body>
+  <div class="grade" aria-hidden="true"></div>
+
+  <header class="topo">
+    <a class="marca" href="#inicio" aria-label="Setup do Valk, início">
+      <span class="marca-lamina" aria-hidden="true"></span>
+      <span class="marca-nome">VALK</span><span class="marca-sub">/SETUP</span>
+    </a>
+    <nav class="topo-nav">
+      <a href="#como-testo">Como eu testo</a>
+      <a href="#perguntas">Perguntas</a>
+      <a href="https://discord.gg/8Evz97E9pP" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <label class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="busca" type="search" placeholder="Buscar periférico" autocomplete="off" />
+      <kbd>/</kbd>
+    </label>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <p class="rotulo"><span class="ponto"></span>Periféricos testados na mira</p>
+      <h1>
+        <span class="mascara"><span>Só entra o que</span></span>
+        <span class="mascara"><span class="carmesim">passou no meu teste.</span></span>
+      </h1>
+      <div class="hero-baixo">
+      <div class="hero-esq">
+      <p class="hero-texto">
+        Mouse, mousepad, teclado, fone e monitor que eu usei de verdade no KovaaK's e no Valorant.
+        Para cada um, para quem ele serve e onde comprar mais barato.
+      </p>
+      <div class="hero-numeros">
+        <div><b id="n-produtos" class="mono">0</b><span>produtos na lista</span></div>
+        <div><b id="n-lojas" class="mono">0</b><span>lojas comparadas</span></div>
+        <div><b id="n-setup" class="mono">0</b><span>no meu setup hoje</span></div>
+      </div>
+      <a class="botao" href="#catalogo">Ver a lista <span aria-hidden="true">↓</span></a>
+      </div>
+      <aside class="hud" aria-label="Setup atual">
+        <div class="hud-topo"><span class="mono">SETUP ATUAL</span><span class="hud-ao-vivo"><i></i>em uso</span></div>
+        <ul id="hud-lista"></ul>
+        <a class="hud-ver" href="?#catalogo">Ver o setup completo →</a>
+      </aside>
+      </div>
+    </section>
+
+    <div class="regras">
+      <p><i>✕</i>Ficha técnica bonita não é mira melhor.</p>
+      <p><i>✕</i>Não passou no teste? Não está aqui.</p>
+      <p><i>✓</i>Mais barato que resolve ganha do caro.</p>
+    </div>
+
+    <section id="catalogo" class="catalogo">
+      <div class="cab">
+        <p class="rotulo">A lista</p>
+        <h2 id="titulo-aba">Meu setup</h2>
+      </div>
+
+      <div class="abas-linha">
+        <kbd class="tecla" title="Aba anterior">Q</kbd>
+        <div class="abas" id="abas" role="tablist"></div>
+        <kbd class="tecla" title="Próxima aba">E</kbd>
+      </div>
+
+      <div class="filtros">
+        <span class="filtros-rot">Loja</span>
+        <div id="filtro-lojas" class="chips"></div>
+      </div>
+
+      <div id="grade" class="cards" aria-live="polite"></div>
+      <p id="vazio" class="vazio" hidden>Nada por aqui com esse filtro. <button type="button" id="limpar">Limpar filtros</button></p>
+
+      <p class="aviso-afiliado">
+        <b>Links de afiliado.</b> Comprando por eles eu ganho uma comissão das lojas, e você não paga nada a mais.
+        Preço e estoque mudam: o valor certo é sempre o da loja.
+      </p>
+    </section>
+
+    <section id="como-testo" class="processo">
+      <div class="cab">
+        <p class="rotulo">Como eu testo</p>
+        <h2>Três fases antes de entrar na lista.</h2>
+      </div>
+      <ol class="fases">
+        <li class="fase" data-fase>
+          <span class="fase-n mono">FASE 01</span>
+          <h3>Bancada</h3>
+          <p>Ligo, instalo o software (se precisar), confiro sensor, cliques, cabo ou bateria. Se der trabalho para funcionar, já perdeu ponto.</p>
+          <span class="fase-status"><i></i><em>OK</em></span>
+        </li>
+        <li class="fase" data-fase>
+          <span class="fase-n mono">FASE 02</span>
+          <h3>Mira</h3>
+          <p>Semanas de uso no KovaaK's e no Valorant, lado a lado com o que eu já uso. A diferença tem que aparecer no jogo, não só na caixa.</p>
+          <span class="fase-status"><i></i><em>OK</em></span>
+        </li>
+        <li class="fase" data-fase>
+          <span class="fase-n mono">FASE 03</span>
+          <h3>Bolso</h3>
+          <p>Coloco o ganho contra o preço e as alternativas. Se um mais barato resolve, é ele que eu indico.</p>
+          <span class="fase-status"><i></i><em>OK</em></span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="nota">
+      <p class="rotulo">Por que essa página existe</p>
+      <blockquote>
+        <p>Toda semana alguém pergunta nos comentários qual mouse eu uso ou qual mousepad vale a pena.
+        Em vez de responder um por um, juntei tudo aqui: o que eu uso, o que eu testei e o que eu indicaria no seu lugar.</p>
+        <p>Se essa página te poupar de um upgrade que não ia mudar nada na sua mira, já valeu.</p>
+        <footer>— Valk</footer>
+      </blockquote>
+    </section>
+
+    <section id="perguntas" class="perguntas">
+      <div class="cab">
+        <p class="rotulo">Perguntas</p>
+        <h2>O que mais me perguntam.</h2>
+      </div>
+      <details>
+        <summary>Eu pago mais comprando pelo seu link?</summary>
+        <p>Não. O preço é o mesmo da loja. A loja me paga uma parte da venda, e isso ajuda a bancar os testes e o canal.</p>
+      </details>
+      <details>
+        <summary>Por que tem loja diferente para cada produto?</summary>
+        <p>Coloco as lojas onde o produto costuma estar mais barato ou com entrega mais confiável no Brasil. No AliExpress vale olhar o prazo e a taxa antes de fechar.</p>
+      </details>
+      <details>
+        <summary>O preço da página está desatualizado.</summary>
+        <p>Preço muda todo dia. O número aqui é só referência; o que vale é o que aparece na loja quando você abre o link.</p>
+      </details>
+      <details>
+        <summary>Vale trocar meu mouse para melhorar a mira?</summary>
+        <p>Às vezes. Se o seu mouse não tem defeito e encaixa na sua mão, treino rende mais que troca. Quando a troca faz diferença, eu explico no card de cada produto.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <span>Setup do Valk</span>
+    <span>Links de afiliado: posso receber comissão das lojas.</span>
+    <a href="https://instagram.com/valkrzn" target="_blank" rel="noopener">@valkrzn</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/setup/produtos.js"></script>
+  <script src="/setup/setup.js"></script>
+</body>
+</html>
