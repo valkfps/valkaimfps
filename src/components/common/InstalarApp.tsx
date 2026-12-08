@@ -19,7 +19,7 @@ export default function InstalarApp() {
     <div className="space-y-3 text-sm">
       <p className="text-xs text-muted-foreground">
         Instalado, o ValkAim abre em tela cheia, com ícone próprio, e continua abrindo sem internet. No celular dá para
-        registrar sono, cardio, metas e partidas e ver os gráficos. A leitura das pastas do KovaaK's, Aim Lab e Aimbeast
+        registrar sono, cardio, metas e partidas e ver os gráficos. A leitura das pastas do KovaaK's, Aim Lab, Aimbeast e EasyAim
         continua só no PC.
       </p>
       {podeInstalarDireto() ? (

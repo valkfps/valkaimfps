@@ -49,7 +49,7 @@ export const INFO_TIPO: Record<TipoLembrete, { nome: string; descricao: string; 
   agua: { nome: "Água", descricao: "Lembra de beber água ao longo do dia", temCondicao: true },
   sono: { nome: "Registrar o sono", descricao: "Pede para anotar quanto você dormiu", temCondicao: true },
   alongamento: { nome: "Alongamento", descricao: "Rotina de alongamento e fisioterapia", temCondicao: true },
-  mira: { nome: "Treino de mira", descricao: "KovaaK's, Aim Lab ou Aimbeast", temCondicao: true },
+  mira: { nome: "Treino de mira", descricao: "KovaaK's, Aim Lab, Aimbeast ou EasyAim", temCondicao: true },
   partidas: { nome: "Partidas", descricao: "DMs e ranqueadas do dia", temCondicao: true },
   fisico: { nome: "Treino físico", descricao: "Cardio e musculação", temCondicao: true },
   vod: { nome: "VOD / estudo", descricao: "Revisão de partida ou leitura", temCondicao: true },

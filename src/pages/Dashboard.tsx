@@ -634,6 +634,7 @@ export default function Dashboard() {
               <span>Kv: {Math.round(summary.kovaaks_time)}m</span>
               <span>Al: {Math.round(summary.aimlab_time)}m</span>
               <span>Ab: {Math.round(summary.aimbeast_time)}m</span>
+              {(summary.easyaim_time ?? 0) > 0 && <span>Ea: {Math.round(summary.easyaim_time ?? 0)}m</span>}
             </div>
           </div>
 
@@ -993,7 +994,7 @@ export default function Dashboard() {
           </div>
 
           {/* Software Time Logs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border">
+          <div className={`grid grid-cols-1 gap-3 pt-2 border-t border-border ${(summary.easyaim_time ?? 0) > 0 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
             
             {/* Kovaaks */}
             <div className="p-3 bg-secondary/30 border border-border rounded-xl flex items-center justify-between">
@@ -1042,6 +1043,16 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
+
+            {/* EasyAim: só aparece quando há runs importadas no dia */}
+            {(summary.easyaim_time ?? 0) > 0 && (
+              <div className="p-3 bg-secondary/30 border border-border rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-amber-400">🟨 EasyAim</span>
+                  <div className="text-sm font-bold text-foreground">{Math.round(summary.easyaim_time ?? 0)} min</div>
+                </div>
+              </div>
+            )}
 
           </div>
         </section>

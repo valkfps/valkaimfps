@@ -28,6 +28,8 @@ import {
   getAimlabSessions,
   getAimbeastSessions,
   deleteAimbeastSession,
+  getEasyAimSessions,
+  deleteEasyAimSession,
   deleteValorantMatch, 
   deleteKovaaksSession,
   deleteAimlabSession,
@@ -42,15 +44,17 @@ import {
   type ValorantMatchRecord,
   type KovaaksSession,
   type AimlabSession,
-  type AimbeastSession
+  type AimbeastSession,
+  type EasyAimSession
 } from "@/api/client";
 
-type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'anotacoes'|'mentalidade';
+type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'easyaim'|'anotacoes'|'mentalidade';
 const ABAS: { id: Aba; nome: string; ativa: string }[] = [
   { id: 'valorant', nome: 'Valorant', ativa: 'border-primary text-primary' },
   { id: 'kovaaks', nome: "KovaaK's", ativa: 'border-primary text-primary' },
   { id: 'aimlab', nome: 'Aim Lab', ativa: 'border-emerald-400 text-emerald-400' },
   { id: 'aimbeast', nome: 'Aimbeast', ativa: 'border-purple-400 text-purple-400' },
+  { id: 'easyaim', nome: 'EasyAim', ativa: 'border-amber-400 text-amber-400' },
   { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
   { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
 ];
@@ -67,6 +71,7 @@ export default function History() {
   const [kovaaksSessions, setKovaaksSessions] = useState<KovaaksSession[]>([]);
   const [aimlabSessions, setAimlabSessions] = useState<AimlabSession[]>([]);
   const [aimbeastSessions, setAimbeastSessions] = useState<AimbeastSession[]>([]);
+  const [easyaimSessions, setEasyaimSessions] = useState<EasyAimSession[]>([]);
   
   const [editingValorant, setEditingValorant] = useState<ValorantMatchRecord | null>(null);
   const [editingKovaaks, setEditingKovaaks] = useState<KovaaksSession | null>(null);
@@ -96,6 +101,8 @@ export default function History() {
         setAimlabSessions(data);
       } else if (activeTab === 'aimbeast') {
         setAimbeastSessions(await getAimbeastSessions(Infinity));
+      } else if (activeTab === 'easyaim') {
+        setEasyaimSessions(await getEasyAimSessions(Infinity));
       } else if (activeTab === 'anotacoes') {
         setAnotacoes(await getAnotacoes());
       } else if (activeTab === 'mentalidade') {
@@ -125,6 +132,12 @@ export default function History() {
   const handleDeleteAimbeast = async (id: number) => {
     if (!confirm("Deletar esta run do Aimbeast? Se ela ainda estiver nos arquivos do jogo, volta na próxima sincronização.")) return;
     await deleteAimbeastSession(id);
+    await fetchData();
+  };
+
+  const handleDeleteEasyAim = async (id: number) => {
+    if (!confirm("Deletar esta run do EasyAim? Se ela ainda estiver no EasyAim, volta na próxima importação.")) return;
+    await deleteEasyAimSession(id);
     await fetchData();
   };
 
@@ -306,6 +319,35 @@ export default function History() {
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
                     <button onClick={() => handleDeleteAimbeast(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            />
+          )}
+
+          {activeTab === 'easyaim' && (
+            <ListaPorDia
+              itens={noPeriodo(easyaimSessions)}
+              vazio="Nenhuma run do EasyAim nesse período. Importe em Dados e ajustes."
+              resumo={(dia) => `${dia.length} run(s) · ${minutos(dia)} min`}
+              renderItem={session => (
+                <div key={session.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold text-amber-400 flex items-center gap-2">
+                      {session.scenario_name}
+                      {session.fim && <span className="text-xs text-muted-foreground font-normal">{new Date(session.fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      Score: {session.score}
+                      {session.accuracy != null ? ` | Precisão: ${session.accuracy}%` : ''}
+                      {session.reaction_ms != null ? ` | Reação: ${session.reaction_ms} ms` : ''}
+                      {` | Duração: ${session.play_time_minutes} min`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => handleDeleteEasyAim(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

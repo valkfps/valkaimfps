@@ -103,7 +103,7 @@ export default function AimAnalysis() {
             <Crosshair className="h-10 w-10 mx-auto text-primary" />
             <h2 className="text-lg font-semibold">Nenhuma run nesse período</h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Importe suas runs do KovaaK's, Aim Lab ou Aimbeast em{" "}
+              Importe suas runs do KovaaK's, Aim Lab, Aimbeast ou EasyAim em{" "}
               <Link to="/settings" className="text-primary underline">
                 Dados e ajustes
               </Link>{" "}
