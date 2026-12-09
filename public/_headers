@@ -1,0 +1,3 @@
+# Página de periféricos (/setup/): fora do Google e de buscadores
+/setup/*
+  X-Robots-Tag: noindex, nofollow
