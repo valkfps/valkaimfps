@@ -297,3 +297,43 @@ details p { margin: 0 0 20px; color: var(--cinza); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Cupons */
+.cupons-sec { padding-top: 120px; }
+.cab-linha { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+.cab-nota { max-width: 420px; margin: 0; color: var(--cinza); font-size: 15px; }
+.cupons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 18px; }
+.cupom-card {
+  position: relative; display: grid; grid-template-columns: 1fr auto; background: var(--painel); border: 1px solid var(--linha);
+  opacity: 0; transform: translateY(14px); animation: entra .55s var(--mola) forwards;
+}
+.cupom-card.vence { border-color: rgba(250, 204, 21, .5); }
+.cupom-esq { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cupom-topo { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--cinza); }
+.cupom-topo i { width: 8px; height: 8px; }
+.cupom-desc { font-size: 28px; font-weight: 900; color: var(--branco); line-height: 1; text-transform: uppercase; letter-spacing: -.01em; }
+.cupom-onde { margin: 0; font-size: 14px; color: var(--texto); }
+.cupom-regras { display: flex; flex-wrap: wrap; gap: 6px; flex-wrap: wrap; }
+.cupom-regras span { font-size: 12px; color: var(--cinza); border: 1px solid var(--linha-forte); padding: 2px 8px; }
+.cupom-status { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font: 800 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--verde); }
+.cupom-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cupom-card.vence .cupom-status { color: #FACC15; }
+.cupom-card.futuro .cupom-status { color: var(--cinza); }
+.cupom-status small { color: var(--cinza-2); font-weight: 800; letter-spacing: .06em; flex-basis: 100%; padding-left: 14px; }
+.cupom-dir {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 16px 18px;
+  border-left: 2px dashed var(--linha-forte); min-width: 150px;
+}
+.cupom-dir::before, .cupom-dir::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--preto); border: 1px solid var(--linha); }
+.cupom-dir::before { top: -9px; } .cupom-dir::after { bottom: -9px; }
+.cupom-codigo { font: 800 18px "JetBrains Mono", monospace; color: var(--branco); letter-spacing: .08em; word-break: break-all; text-align: center; }
+.cupom-copiar {
+  background: var(--carmesim); color: var(--branco); border: 0; cursor: pointer; font: 900 12px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  padding: 9px 14px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.cupom-copiar:hover { background: #ff2a40; }
+.cupom-ir { font-size: 12px; color: var(--cinza); text-decoration: none; }
+.cupom-ir:hover { color: var(--branco); }
+.cupom-card .exemplo { top: auto; bottom: 12px; right: auto; left: auto; position: static; width: fit-content; }
+.preco .nota { font-size: 12px; color: var(--cinza-2); width: 100%; margin-top: -4px; }
+@media (max-width: 860px) { .cupons { grid-template-columns: 1fr; } .cupom-card { grid-template-columns: 1fr; } .cupom-dir { border-left: 0; border-top: 2px dashed var(--linha-forte); flex-direction: row; justify-content: space-between; } .cupom-dir::before, .cupom-dir::after { display: none; } }

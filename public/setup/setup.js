@@ -2,6 +2,10 @@
 (function () {
   "use strict";
   const PRODUTOS = (window.SETUP_PRODUTOS || []).filter((p) => p && p.id && p.nome);
+  const CUPONS = (window.SETUP_CUPONS || []).filter((c) => c && c.codigo && c.loja);
+  const hojeTxt = (() => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); })();
+  // Vencidos somem sozinhos (validoAte é o último dia que vale)
+  const cuponsAtivos = CUPONS.filter((c) => !c.validoAte || c.validoAte >= hojeTxt);
 
   const ICONES = {
     setup: '<path d="M3 18h18M5 18V8h9v10M14 12h5v6M8 11h3"/>',
@@ -9,6 +13,7 @@
     mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/>',
     mousepad: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M5 15h4"/>',
     teclado: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    microfone: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
     headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6"/><rect x="17" y="14" width="4" height="6"/>',
     monitor: '<rect x="2" y="4" width="20" height="13"/><path d="M8 21h8M12 17v4"/>',
     cadeira: '<path d="M7 3h10v9H7zM5 12h14M9 12v5M15 12v5M8 21l4-4 4 4"/>',
@@ -17,7 +22,7 @@
   };
   const NOME_CAT = {
     setup: "Meu setup", todos: "Todos", mouse: "Mouses", mousepad: "Mousepads", teclado: "Teclados",
-    headset: "Headsets", monitor: "Monitores", cadeira: "Cadeiras", mesa: "Mesas", acessorio: "Acessórios"
+    headset: "Headsets", microfone: "Microfones", monitor: "Monitores", cadeira: "Cadeiras", mesa: "Mesas", acessorio: "Acessórios"
   };
   const LOJAS = {
     mercadolivre: { nome: "Mercado Livre", cor: "#FFE600" },
@@ -29,9 +34,9 @@
     terabyte: { nome: "Terabyte", cor: "#9CA3AF" },
     oficial: { nome: "Site oficial", cor: "#FFFFFF" }
   };
-  const SINGULAR = { mouse: "Mouse", mousepad: "Mousepad", teclado: "Teclado", headset: "Headset", monitor: "Monitor", cadeira: "Cadeira", mesa: "Mesa", acessorio: "Acessório" };
+  const SINGULAR = { mouse: "Mouse", mousepad: "Mousepad", teclado: "Teclado", headset: "Headset", microfone: "Microfone", monitor: "Monitor", cadeira: "Cadeira", mesa: "Mesa", acessorio: "Acessório" };
   const SELOS = { "uso-hoje": "Uso hoje", "custo-beneficio": "Custo-benefício", premium: "Topo de linha", entrada: "Entrada" };
-  const ORDEM_CAT = ["mouse", "mousepad", "teclado", "headset", "monitor", "cadeira", "mesa", "acessorio"];
+  const ORDEM_CAT = ["mouse", "mousepad", "teclado", "headset", "microfone", "monitor", "cadeira", "mesa", "acessorio"];
 
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -42,7 +47,8 @@
 
   // Abas: Meu setup, Todos e as categorias que têm produto
   const cats = ORDEM_CAT.filter((c) => PRODUTOS.some((p) => p.categoria === c));
-  const abas = ["setup", "todos"].concat(cats);
+  const temSetup = PRODUTOS.some((p) => p.noSetup);
+  const abas = (temSetup ? ["setup", "todos"] : ["todos"]).concat(cats);
   const contar = (aba) => PRODUTOS.filter((p) => noFiltroAba(p, aba)).length;
   function noFiltroAba(p, aba) {
     if (aba === "todos") return true;
@@ -61,7 +67,7 @@
 
   function salvarUrl() {
     const u = new URLSearchParams();
-    if (estado.aba !== "setup") u.set("cat", estado.aba);
+    if (estado.aba !== abas[0]) u.set("cat", estado.aba);
     if (estado.loja) u.set("loja", estado.loja);
     if (estado.busca) u.set("q", estado.busca);
     const s = u.toString();
@@ -84,6 +90,8 @@
 
   function card(p, i) {
     const lojas = (p.lojas || []).filter((x) => LOJAS[x.loja]);
+    const cupomVinc = !p.cupom && cuponsAtivos.find((c) => (c.produtos || []).includes(p.id));
+    if (cupomVinc) p = Object.assign({}, p, { cupom: cupomVinc.codigo });
     const desconto = p.preco && p.precoDe && p.precoDe > p.preco ? Math.round((1 - p.preco / p.precoDe) * 100) : 0;
     const img = p.imagem
       ? '<img src="' + esc(p.imagem) + '" alt="' + esc(p.nome) + '" loading="lazy" />'
@@ -92,7 +100,7 @@
       '<article class="card" id="' + esc(p.id) + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
         '<div class="card-img cantos">' +
           (p.selo && SELOS[p.selo] ? '<span class="selo ' + esc(p.selo) + '">' + SELOS[p.selo] + "</span>" : "") +
-          (p.provisorio ? '<span class="exemplo" title="Produto de exemplo, ainda sem link real">EXEMPLO</span>' : "") +
+          (p.provisorio ? '<span class="exemplo" title="Texto aguardando aprovação">RASCUNHO</span>' : "") +
           img +
         "</div>" +
         '<div class="card-corpo">' +
@@ -104,6 +112,7 @@
             (p.preco
               ? '<b class="mono">' + brl(p.preco) + "</b>" + (desconto ? "<s>" + brl(p.precoDe) + '</s><span class="off">-' + desconto + "%</span>" : "")
               : '<span class="ref">Ver preço na loja</span>') +
+            (p.preco && p.precoNota ? '<span class="nota">' + esc(p.precoNota) + " · pode ter mudado</span>" : "") +
           "</div>" +
           (p.cupom ? '<button type="button" class="cupom" data-cupom="' + esc(p.cupom) + '"><span>Cupom</span><code>' + esc(p.cupom) + "</code><span>copiar</span></button>" : "") +
           '<div class="lojas">' +
@@ -198,7 +207,8 @@
   }
   contarAte($("#n-produtos"), PRODUTOS.length);
   contarAte($("#n-lojas"), lojasUsadas.length);
-  contarAte($("#n-setup"), PRODUTOS.filter((p) => p.noSetup).length);
+  if (temSetup) contarAte($("#n-setup"), PRODUTOS.filter((p) => p.noSetup).length);
+  else $("#n-setup").parentElement.remove();
 
   // Fases do "Como eu testo" passam uma a uma quando aparecem na tela
   const fases = document.querySelectorAll("[data-fase]");
@@ -210,6 +220,45 @@
     }, { threshold: 0.5 });
     io.observe(document.querySelector(".fases"));
   } else fases.forEach((f) => f.classList.add("ok"));
+
+  // Cupons: status calculado pela data de hoje (horário local)
+  function diaLocal(d) { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+  function diasEntre(a, b) { return Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5); }
+  const hoje = diaLocal(Date.now());
+  const dataBr = (d) => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "";
+  function desenharCupons() {
+    const lista = cuponsAtivos.slice().sort((a, b) => (a.validoAte || "9999").localeCompare(b.validoAte || "9999"));
+    $("#lista-cupons").innerHTML = lista.map((c, i) => {
+      const futuro = c.validoDe && c.validoDe > hoje;
+      const resta = c.validoAte ? diasEntre(hoje, c.validoAte) : null;
+      const vence = !futuro && resta !== null && resta <= 3;
+      const status = futuro ? "Começa em " + dataBr(c.validoDe)
+        : resta === null ? "Válido" : resta === 0 ? "Válido · vence hoje" : resta === 1 ? "Válido · vence amanhã" : "Válido até " + dataBr(c.validoAte) + " · " + resta + " dias";
+      const regras = [];
+      if (c.minimo) regras.push("Mínimo " + brl(c.minimo));
+      if (c.limite) regras.push("Desconto até " + brl(c.limite));
+      if (c.regras) regras.push(c.regras);
+      const loja = LOJAS[c.loja] || { nome: c.loja, cor: "#fff" };
+      return '<article class="cupom-card' + (vence ? " vence" : "") + (futuro ? " futuro" : "") + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
+        '<div class="cupom-esq">' +
+          '<div class="cupom-topo"><i style="background:' + loja.cor + '"></i>' + esc(loja.nome) + "</div>" +
+          '<div class="cupom-desc">' + esc(c.desconto) + "</div>" +
+          '<p class="cupom-onde">' + esc(c.ondeVale) + "</p>" +
+          (regras.length ? '<div class="cupom-regras">' + regras.map((r) => "<span>" + esc(r) + "</span>").join("") + "</div>" : "") +
+          '<div class="cupom-status"><i></i>' + status + (c.conferido ? " <small>testado em " + dataBr(c.conferido) + "</small>" : "") + "</div>" +
+          (c.exemplo ? '<span class="exemplo">EXEMPLO</span>' : "") +
+        "</div>" +
+        '<div class="cupom-dir">' +
+          '<code class="cupom-codigo">' + esc(c.codigo) + "</code>" +
+          '<button type="button" class="cupom-copiar" data-cupom="' + esc(c.codigo) + '">Copiar</button>' +
+          (urlOk(c.link) ? '<a class="cupom-ir" href="' + esc(c.link) + '" target="_blank" rel="sponsored noopener">Ir para a loja ↗</a>' : "") +
+        "</div>" +
+      "</article>";
+    }).join("");
+    $("#sem-cupom").hidden = lista.length > 0;
+  }
+  $("#lista-cupons").addEventListener("click", (e) => { const b = e.target.closest("[data-cupom]"); if (b) copiar(b.dataset.cupom); });
+  desenharCupons();
 
   // Painel "Setup atual" do topo
   const itensSetup = PRODUTOS.filter((p) => p.noSetup);
