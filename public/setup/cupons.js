@@ -20,16 +20,17 @@
    ═══════════════════════════════════════════════════════════════ */
 
 window.SETUP_CUPONS = [
-  {
-    codigo: "EXEMPLO10",
-    loja: "mercadolivre",
-    desconto: "10% OFF",
-    ondeVale: "Periféricos selecionados (exemplo)",
-    minimo: 200,
-    limite: 50,
-    validoAte: "2026-12-31",
-    regras: "1 uso por conta",
-    conferido: "2026-12-09",
-    exemplo: true
-  }
+  // Exemplo de como cadastrar (apague as barras // para ativar):
+  // {
+  //   codigo: "VALK10",
+  //   loja: "mercadolivre",
+  //   desconto: "10% OFF",
+  //   ondeVale: "Periféricos selecionados",
+  //   minimo: 200,
+  //   limite: 50,
+  //   validoAte: "2026-12-31",
+  //   regras: "1 uso por conta",
+  //   link: "https://meli.la/...",
+  //   conferido: "2026-12-09"
+  // }
 ];

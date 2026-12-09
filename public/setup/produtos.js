@@ -34,8 +34,7 @@ window.SETUP_PRODUTOS = [
     preco: 671.89,
     precoDe: 999.9,
     precoNota: "no Pix, cor magenta, visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/198KS1j" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/198KS1j" }]
   },
   {
     id: "logitech-superstrike",
@@ -47,8 +46,7 @@ window.SETUP_PRODUTOS = [
     contra: "Caro. O ganho está no clique, não no controle da mira.",
     preco: 1158,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/21kuJsE" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/21kuJsE" }]
   },
   {
     id: "aula-win60-he",
@@ -61,8 +59,7 @@ window.SETUP_PRODUTOS = [
     preco: 272.34,
     precoDe: 389.06,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1xy8VGU" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1xy8VGU" }]
   },
   {
     id: "mchose-v9-pro",
@@ -73,8 +70,7 @@ window.SETUP_PRODUTOS = [
     contra: "Deixe o 7.1 desligado no Valorant: ele embaralha a direção dos passos. Use o HRTF do próprio jogo.",
     preco: 499.99,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ogiddg" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ogiddg" }]
   },
   {
     id: "lg-27gx790a",
@@ -87,8 +83,7 @@ window.SETUP_PRODUTOS = [
     preco: 5199,
     precoDe: 7263,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HdvWT3" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HdvWT3" }]
   },
   {
     id: "arzopa-z1c",
@@ -99,8 +94,7 @@ window.SETUP_PRODUTOS = [
     contra: "É 60 Hz: serve de tela de apoio, não para jogar competitivo.",
     preco: 629,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1LCo6Yg" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1LCo6Yg" }]
   },
   {
     id: "fifine-am8",
@@ -112,8 +106,7 @@ window.SETUP_PRODUTOS = [
     contra: "Tem que falar perto dele, o corpo é de plástico e os botões de volume só funcionam no USB.",
     preco: 340.9,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HzX7XQ" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HzX7XQ" }]
   },
   {
     id: "hollyland-lark-a1-duo",
@@ -125,7 +118,6 @@ window.SETUP_PRODUTOS = [
     preco: 393.6,
     precoDe: 625,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ieVBBC" }],
-    provisorio: true
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ieVBBC" }]
   }
 ];
