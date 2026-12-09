@@ -26,6 +26,7 @@
 window.SETUP_PRODUTOS = [
   {
     id: "logitech-superlight-2",
+    imagem: "/setup/img/logitech-superlight-2.webp",
     nome: "Logitech G Pro X Superlight 2",
     categoria: "mouse",
     specs: ["~60 g", "Sem fio", "Até 8000 Hz", "Simétrico"],
@@ -38,6 +39,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "logitech-superstrike",
+    imagem: "/setup/img/logitech-superstrike.webp",
     nome: "Logitech G Pro X2 Superstrike",
     categoria: "mouse",
     selo: "premium",
@@ -50,6 +52,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "aula-win60-he",
+    imagem: "/setup/img/aula-win60-he.webp",
     nome: "Aula Win60 HE",
     categoria: "teclado",
     selo: "custo-beneficio",
@@ -63,6 +66,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "mchose-v9-pro",
+    imagem: "/setup/img/mchose-v9-pro.webp",
     nome: "Mchose V9 Pro",
     categoria: "headset",
     specs: ["Sem fio 2.4 GHz + Bluetooth", "Driver 53 mm", "~275 g", "Bateria longa"],
@@ -74,6 +78,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "lg-27gx790a",
+    imagem: "/setup/img/lg-27gx790a.webp",
     nome: "LG UltraGear 27GX790A (OLED 480 Hz)",
     categoria: "monitor",
     selo: "premium",
@@ -87,6 +92,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "arzopa-z1c",
+    imagem: "/setup/img/arzopa-z1c.webp",
     nome: "Arzopa Z1C (monitor portátil 16\")",
     categoria: "monitor",
     specs: ["16,1\" IPS", "1080p", "60 Hz", "~770 g, USB-C"],
@@ -98,6 +104,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "fifine-am8",
+    imagem: "/setup/img/fifine-am8.webp",
     nome: "Fifine AM8",
     categoria: "microfone",
     selo: "custo-beneficio",
@@ -110,6 +117,7 @@ window.SETUP_PRODUTOS = [
   },
   {
     id: "hollyland-lark-a1-duo",
+    imagem: "/setup/img/hollyland-lark-a1-duo.webp",
     nome: "Hollyland Lark A1 Duo",
     categoria: "microfone",
     specs: ["2 lapelas sem fio", "Receptor USB-C", "~9 h por mic", "Estojo carregador"],
