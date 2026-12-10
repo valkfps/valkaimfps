@@ -19,7 +19,7 @@
      cupom       opcional: código de cupom
      video       opcional: link do vídeo onde testei
      imagem      opcional: caminho da foto (ex.: "/setup/img/viper.webp"). Sem foto = desenho da categoria
-     lojas       lista de { loja, url }  — loja: "mercadolivre" | "amazon" | "aliexpress" | "kabum" | "shopee" | "pichau" | "terabyte" | "oficial"
+     lojas       lista de { loja, url, nota? }  — nota: texto curto embaixo do nome da loja (ex.: "envio do Brasil"); loja: "mercadolivre" | "amazon" | "aliexpress" | "kabum" | "shopee" | "pichau" | "terabyte" | "oficial"
      provisorio  true = texto ainda não aprovado pelo Valk (aparece a faixa RASCUNHO)
    ═══════════════════════════════════════════════════════════════ */
 
@@ -35,7 +35,7 @@ window.SETUP_PRODUTOS = [
     preco: 671.89,
     precoDe: 999.9,
     precoNota: "no Pix, cor magenta, visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/198KS1j" }]
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/198KS1j" }, { loja: "amazon", url: "https://link.amazon/B0dYCYxgQ" }]
   },
   {
     id: "logitech-superstrike",
@@ -48,7 +48,7 @@ window.SETUP_PRODUTOS = [
     contra: "Caro. O ganho está no clique, não no controle da mira.",
     preco: 1158,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/21kuJsE" }]
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/21kuJsE" }, { loja: "amazon", url: "https://link.amazon/B03Y95HWJ" }]
   },
   {
     id: "aula-win60-he",
@@ -62,7 +62,7 @@ window.SETUP_PRODUTOS = [
     preco: 272.34,
     precoDe: 389.06,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1xy8VGU" }]
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1xy8VGU" }, { loja: "amazon", url: "https://link.amazon/B0il9YbYQ" }, { loja: "aliexpress", url: "https://s.click.aliexpress.com/e/_c4cGbiZ7", nota: "envio do Brasil" }]
   },
   {
     id: "mchose-v9-pro",
@@ -113,7 +113,7 @@ window.SETUP_PRODUTOS = [
     contra: "Tem que falar perto dele, o corpo é de plástico e os botões de volume só funcionam no USB.",
     preco: 340.9,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HzX7XQ" }]
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1HzX7XQ" }, { loja: "amazon", url: "https://link.amazon/B00bFMJWb" }]
   },
   {
     id: "hollyland-lark-a1-duo",
@@ -126,6 +126,6 @@ window.SETUP_PRODUTOS = [
     preco: 393.6,
     precoDe: 625,
     precoNota: "visto em 09/12",
-    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ieVBBC" }]
+    lojas: [{ loja: "mercadolivre", url: "https://meli.la/1ieVBBC" }, { loja: "amazon", url: "https://link.amazon/B0ezRwscK" }]
   }
 ];

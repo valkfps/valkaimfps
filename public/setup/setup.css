@@ -230,6 +230,7 @@ h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.05; text-transform: upper
 }
 .loja i { width: 8px; height: 8px; flex: none; }
 .loja span { flex: 1; }
+.loja small { display: block; font-size: 11px; font-weight: 400; color: var(--cinza); margin-top: 1px; }
 .loja:hover { border-color: var(--carmesim); background: rgba(230,25,46,.1); }
 .loja.sem-link { opacity: .55; cursor: not-allowed; }
 .card-video { font-size: 13px; color: var(--cinza); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
@@ -268,6 +269,14 @@ h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.05; text-transform: upper
 
 /* Perguntas */
 .perguntas { padding-top: 120px; padding-bottom: 120px; max-width: 860px; margin-left: max(0px, calc((100vw - var(--larg)) / 2)); }
+.destaque {
+  margin: 0 0 28px; padding: 24px 26px; border: 1px solid var(--linha-forte); border-left: 4px solid var(--carmesim);
+  background: linear-gradient(90deg, rgba(230, 25, 46, .1), transparent 70%), var(--painel);
+}
+.destaque h3 { margin: 0 0 12px; font-size: 20px; color: var(--branco); }
+.destaque p { margin: 0 0 12px; color: var(--texto); }
+.destaque p:last-child { margin-bottom: 0; }
+.destaque b { color: var(--branco); }
 details { border-bottom: 1px solid var(--linha); }
 summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 700; font-size: 17px; color: var(--branco); position: relative; }
 summary::-webkit-details-marker { display: none; }
