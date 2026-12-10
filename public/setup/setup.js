@@ -2,10 +2,18 @@
 (function () {
   "use strict";
   const PRODUTOS = (window.SETUP_PRODUTOS || []).filter((p) => p && p.id && p.nome);
-  const CUPONS = (window.SETUP_CUPONS || []).filter((c) => c && c.codigo && c.loja);
-  const hojeTxt = (() => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); })();
+  const diaTxt = (t) => { const x = new Date(t); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const hojeTxt = diaTxt(Date.now());
+  // validoDe/validoAte aceitam só a data ("2026-12-13") ou data e hora com fuso ("2026-12-13T23:59:59-08:00").
+  // Com hora, o cupom some no minuto exato e as datas aparecem no horário de quem está vendo.
+  const CUPONS = (window.SETUP_CUPONS || []).filter((c) => c && c.codigo && c.loja).map((c) => {
+    const x = Object.assign({}, c);
+    if (c.validoAte && c.validoAte.length > 10) { x.fimMs = Date.parse(c.validoAte); x.validoAte = diaTxt(x.fimMs); }
+    if (c.validoDe && c.validoDe.length > 10) { x.inicioMs = Date.parse(c.validoDe); x.validoDe = diaTxt(x.inicioMs); }
+    return x;
+  });
   // Vencidos somem sozinhos (validoAte é o último dia que vale)
-  const cuponsAtivos = CUPONS.filter((c) => !c.validoAte || c.validoAte >= hojeTxt);
+  const cuponsAtivos = CUPONS.filter((c) => c.fimMs ? Date.now() <= c.fimMs : !c.validoAte || c.validoAte >= hojeTxt);
 
   const ICONES = {
     setup: '<path d="M3 18h18M5 18V8h9v10M14 12h5v6M8 11h3"/>',
@@ -239,7 +247,7 @@
   function desenharCupons() {
     const lista = cuponsAtivos.slice().sort((a, b) => (a.validoAte || "9999").localeCompare(b.validoAte || "9999"));
     $("#lista-cupons").innerHTML = lista.map((c, i) => {
-      const futuro = c.validoDe && c.validoDe > hoje;
+      const futuro = c.inicioMs ? Date.now() < c.inicioMs : c.validoDe && c.validoDe > hoje;
       const resta = c.validoAte ? diasEntre(hoje, c.validoAte) : null;
       const vence = !futuro && resta !== null && resta <= 3;
       const status = futuro ? "Começa em " + dataBr(c.validoDe)
@@ -248,6 +256,7 @@
       if (c.minimo) regras.push("Mínimo " + brl(c.minimo));
       if (c.limite) regras.push("Desconto até " + brl(c.limite));
       if (c.regras) regras.push(c.regras);
+      const hora = (ms) => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       const loja = LOJAS[c.loja] || { nome: c.loja, cor: "#fff" };
       return '<article class="cupom-card' + (vence ? " vence" : "") + (futuro ? " futuro" : "") + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
         '<div class="cupom-esq">' +
@@ -255,7 +264,7 @@
           '<div class="cupom-desc">' + esc(c.desconto) + "</div>" +
           '<p class="cupom-onde">' + esc(c.ondeVale) + "</p>" +
           (regras.length ? '<div class="cupom-regras">' + regras.map((r) => "<span>" + esc(r) + "</span>").join("") + "</div>" : "") +
-          '<div class="cupom-status"><i></i>' + status + (c.conferido ? " <small>testado em " + dataBr(c.conferido) + "</small>" : "") + "</div>" +
+          '<div class="cupom-status"><i></i>' + status + (c.fimMs && !futuro ? " <small>até " + hora(c.fimMs) + " (seu horário)</small>" : "") + (c.conferido ? " <small>testado em " + dataBr(c.conferido) + "</small>" : "") + "</div>" +
           (c.exemplo ? '<span class="exemplo">EXEMPLO</span>' : "") +
         "</div>" +
         '<div class="cupom-dir">' +
