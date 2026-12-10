@@ -210,14 +210,9 @@ h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.05; text-transform: upper
 .specs span { font-size: 12px; color: var(--cinza); border: 1px solid var(--linha-forte); padding: 3px 8px; }
 .veredito { margin: 0; font-size: 14px; color: var(--texto); }
 .contra { margin: -4px 0 0; font-size: 13px; color: var(--cinza); }
+/* cupom/lojas descem para o pé do card, alinhando os botões entre cards da mesma linha */
+.pe { margin-top: auto; }
 .contra b { color: var(--carmesim); font-weight: 700; }
-.preco { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
-/* preço fica colado no texto; o que vem depois (cupom, lojas) desce para o pé do card, alinhando os botões */
-.preco + * { margin-top: auto; }
-.preco b { font-size: 22px; color: var(--branco); }
-.preco s { font-size: 13px; color: var(--cinza-2); font-family: "JetBrains Mono", monospace; }
-.preco .off { font: 800 11px "JetBrains Mono", monospace; background: var(--sangue); color: var(--branco); padding: 2px 6px; }
-.preco .ref { font-size: 13px; color: var(--cinza); }
 .cupom {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; width: 100%;
   background: rgba(230,25,46,.07); border: 1px dashed rgba(230,25,46,.6); color: var(--texto); padding: 8px 10px; font: 700 13px Inter, sans-serif;
@@ -353,5 +348,4 @@ details p { margin: 0 0 20px; color: var(--cinza); }
 .cupom-ir { font-size: 12px; color: var(--cinza); text-decoration: none; }
 .cupom-ir:hover { color: var(--branco); }
 .cupom-card .exemplo { top: auto; bottom: 12px; right: auto; left: auto; position: static; width: fit-content; }
-.preco .nota { font-size: 12px; color: var(--cinza-2); width: 100%; margin-top: -4px; padding-top: 0; } /* .nota também é a seção do depoimento (padding 120px) */
 @media (max-width: 860px) { .cupons { grid-template-columns: 1fr; } .cupom-card { grid-template-columns: 1fr; } .cupom-dir { border-left: 0; border-top: 2px dashed var(--linha-forte); flex-direction: row; justify-content: space-between; } .cupom-dir::before, .cupom-dir::after { display: none; } }
