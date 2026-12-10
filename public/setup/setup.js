@@ -111,7 +111,6 @@
     const lojas = (p.lojas || []).filter((x) => LOJAS[x.loja]);
     const cupomVinc = !p.cupom && cuponsAtivos.find((c) => (c.produtos || []).includes(p.id));
     if (cupomVinc) p = Object.assign({}, p, { cupom: cupomVinc.codigo });
-    const desconto = p.preco && p.precoDe && p.precoDe > p.preco ? Math.round((1 - p.preco / p.precoDe) * 100) : 0;
     const img = p.imagem ? foto(p) : svg(p.categoria);
     return (
       '<article class="card" id="' + esc(p.id) + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
@@ -125,14 +124,8 @@
           (p.specs && p.specs.length ? '<div class="specs">' + p.specs.map((s) => "<span>" + esc(s) + "</span>").join("") + "</div>" : "") +
           (p.veredito ? '<p class="veredito">' + esc(p.veredito) + "</p>" : "") +
           (p.contra ? '<p class="contra"><b>Porém:</b> ' + esc(p.contra) + "</p>" : "") +
-          '<div class="preco">' +
-            (p.preco
-              ? '<b class="mono">' + brl(p.preco) + "</b>" + (desconto ? "<s>" + brl(p.precoDe) + '</s><span class="off">-' + desconto + "%</span>" : "")
-              : '<span class="ref">Ver preço na loja</span>') +
-            (p.preco && p.precoNota ? '<span class="nota">' + esc(p.precoNota) + " · pode ter mudado</span>" : "") +
-          "</div>" +
-          (p.cupom ? '<button type="button" class="cupom" data-cupom="' + esc(p.cupom) + '"><span>Cupom</span><code>' + esc(p.cupom) + "</code><span>copiar</span></button>" : "") +
-          '<div class="lojas">' +
+          (p.cupom ? '<button type="button" class="cupom pe" data-cupom="' + esc(p.cupom) + '"><span>Cupom</span><code>' + esc(p.cupom) + "</code><span>copiar</span></button>" : "") +
+          '<div class="lojas' + (p.cupom ? "" : " pe") + '">' +
             lojas.map((x) => {
               const ok = urlOk(x.url);
               return '<a class="loja' + (ok ? "" : " sem-link") + '" ' +
