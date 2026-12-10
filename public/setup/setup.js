@@ -88,14 +88,23 @@
         '<button type="button" class="chip" data-loja="' + l + '" aria-pressed="' + (estado.loja === l) + '"><i style="background:' + LOJAS[l].cor + '"></i>' + esc(LOJAS[l].nome) + "</button>").join("");
   }
 
+  // Fotos da pasta /setup/img/ têm versões de 480 e 800 px (scripts/setup-fotos/retocar.py):
+  // o navegador baixa a mais próxima do tamanho do card e não reduz 3x na hora, que é o que serrilha.
+  function foto(p) {
+    const m = /^(\/setup\/img\/[\w-]+)\.webp$/.exec(p.imagem);
+    const set = m
+      ? ' srcset="' + m[1] + '-480.webp 480w, ' + m[1] + '-800.webp 800w, ' + p.imagem + ' 1200w"' +
+        ' sizes="(max-width: 720px) calc(100vw - 40px), 420px" width="1200" height="800"'
+      : "";
+    return '<img src="' + esc(p.imagem) + '"' + set + ' alt="' + esc(p.nome) + '" loading="lazy" decoding="async" />';
+  }
+
   function card(p, i) {
     const lojas = (p.lojas || []).filter((x) => LOJAS[x.loja]);
     const cupomVinc = !p.cupom && cuponsAtivos.find((c) => (c.produtos || []).includes(p.id));
     if (cupomVinc) p = Object.assign({}, p, { cupom: cupomVinc.codigo });
     const desconto = p.preco && p.precoDe && p.precoDe > p.preco ? Math.round((1 - p.preco / p.precoDe) * 100) : 0;
-    const img = p.imagem
-      ? '<img src="' + esc(p.imagem) + '" alt="' + esc(p.nome) + '" loading="lazy" />'
-      : svg(p.categoria);
+    const img = p.imagem ? foto(p) : svg(p.categoria);
     return (
       '<article class="card" id="' + esc(p.id) + '" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
         '<div class="card-img cantos">' +
