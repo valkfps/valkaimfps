@@ -8,3 +8,6 @@ Monitores ganham na tela o papel de parede do canal (preto + carmesim) no lugar 
 3. `python3 compor.py orig cut final` junta o recorte com a máscara do fundo branco, troca a tela dos monitores
    (cantos em `TELAS`), apaga reflexos (`APAGAR`) e padroniza o enquadramento.
 4. Copie `final/<id>.webp` para `public/setup/img/` e coloque `imagem: "/setup/img/<id>.webp"` no produto.
+5. `python3 retocar.py ../../public/setup/img`: tira sobras do fundo da loja (regiões em `LIMPAR`), suaviza a borda
+   do recorte e gera `<id>-480.webp` e `<id>-800.webp`. A página usa essas versões pelo `srcset`, então o navegador
+   não precisa reduzir a foto de 1200 px na hora (era isso que serrilhava). Rodar de novo não estraga as já retocadas.
