@@ -129,7 +129,8 @@
               const ok = urlOk(x.url);
               return '<a class="loja' + (ok ? "" : " sem-link") + '" ' +
                 (ok ? 'href="' + esc(x.url) + '" target="_blank" rel="sponsored noopener"' : 'aria-disabled="true" title="Link ainda não cadastrado"') +
-                '><i style="background:' + LOJAS[x.loja].cor + '"></i><span>' + esc(LOJAS[x.loja].nome) + "</span>↗</a>";
+                '><i style="background:' + LOJAS[x.loja].cor + '"></i><span>' + esc(LOJAS[x.loja].nome) +
+                (x.nota ? "<small>" + esc(x.nota) + "</small>" : "") + "</span>↗</a>";
             }).join("") +
           "</div>" +
           (urlOk(p.video) ? '<a class="card-video" href="' + esc(p.video) + '" target="_blank" rel="noopener">Ver o teste no vídeo</a>' : "") +
