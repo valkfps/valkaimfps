@@ -30,6 +30,8 @@ import {
   deleteAimbeastSession,
   getEasyAimSessions,
   deleteEasyAimSession,
+  getOblivitySessions,
+  deleteOblivitySession,
   deleteValorantMatch, 
   deleteKovaaksSession,
   deleteAimlabSession,
@@ -45,16 +47,18 @@ import {
   type KovaaksSession,
   type AimlabSession,
   type AimbeastSession,
-  type EasyAimSession
+  type EasyAimSession,
+  type OblivitySession
 } from "@/api/client";
 
-type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'easyaim'|'anotacoes'|'mentalidade';
+type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'easyaim'|'oblivity'|'anotacoes'|'mentalidade';
 const ABAS: { id: Aba; nome: string; ativa: string }[] = [
   { id: 'valorant', nome: 'Valorant', ativa: 'border-primary text-primary' },
   { id: 'kovaaks', nome: "KovaaK's", ativa: 'border-primary text-primary' },
   { id: 'aimlab', nome: 'Aim Lab', ativa: 'border-emerald-400 text-emerald-400' },
   { id: 'aimbeast', nome: 'Aimbeast', ativa: 'border-purple-400 text-purple-400' },
   { id: 'easyaim', nome: 'EasyAim', ativa: 'border-amber-400 text-amber-400' },
+  { id: 'oblivity', nome: 'Oblivity', ativa: 'border-cyan-400 text-cyan-400' },
   { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
   { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
 ];
@@ -72,6 +76,7 @@ export default function History() {
   const [aimlabSessions, setAimlabSessions] = useState<AimlabSession[]>([]);
   const [aimbeastSessions, setAimbeastSessions] = useState<AimbeastSession[]>([]);
   const [easyaimSessions, setEasyaimSessions] = useState<EasyAimSession[]>([]);
+  const [oblivitySessions, setOblivitySessions] = useState<OblivitySession[]>([]);
   
   const [editingValorant, setEditingValorant] = useState<ValorantMatchRecord | null>(null);
   const [editingKovaaks, setEditingKovaaks] = useState<KovaaksSession | null>(null);
@@ -103,6 +108,8 @@ export default function History() {
         setAimbeastSessions(await getAimbeastSessions(Infinity));
       } else if (activeTab === 'easyaim') {
         setEasyaimSessions(await getEasyAimSessions(Infinity));
+      } else if (activeTab === 'oblivity') {
+        setOblivitySessions(await getOblivitySessions(Infinity));
       } else if (activeTab === 'anotacoes') {
         setAnotacoes(await getAnotacoes());
       } else if (activeTab === 'mentalidade') {
@@ -138,6 +145,12 @@ export default function History() {
   const handleDeleteEasyAim = async (id: number) => {
     if (!confirm("Deletar esta run do EasyAim? Se ela ainda estiver no EasyAim, volta na próxima importação.")) return;
     await deleteEasyAimSession(id);
+    await fetchData();
+  };
+
+  const handleDeleteOblivity = async (id: number) => {
+    if (!confirm("Deletar esta run do Oblivity? Se ela ainda estiver nos arquivos do Oblivity, volta na próxima importação.")) return;
+    await deleteOblivitySession(id);
     await fetchData();
   };
 
@@ -348,6 +361,37 @@ export default function History() {
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
                     <button onClick={() => handleDeleteEasyAim(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            />
+          )}
+
+          {activeTab === 'oblivity' && (
+            <ListaPorDia
+              itens={noPeriodo(oblivitySessions)}
+              vazio="Nenhuma run do Oblivity nesse período. Importe em Dados e ajustes."
+              resumo={(dia) => `${dia.length} run(s) · ${minutos(dia)} min`}
+              renderItem={session => (
+                <div key={session.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold text-cyan-400 flex items-center gap-2">
+                      {session.scenario_name}
+                      {session.fim && <span className="text-xs text-muted-foreground font-normal">{new Date(session.fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      Score: {session.score}
+                      {session.accuracy != null ? ` | Precisão: ${session.accuracy}%` : ''}
+                      {session.kills != null ? ` | Kills: ${session.kills}` : ''}
+                      {session.ttk_ms != null ? ` | TTK: ${session.ttk_ms} ms` : ''}
+                      {` | Duração: ${session.play_time_minutes} min`}
+                      {session.sensitivity != null ? ` | Sens: ${session.sensitivity}${session.dpi ? ` @ ${session.dpi} DPI` : ''}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => handleDeleteOblivity(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

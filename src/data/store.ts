@@ -116,6 +116,32 @@ export interface EasyAimRun {
   chave?: string | null;
 }
 
+export interface OblivityRun {
+  id: number;
+  date: string;
+  scenario_name: string;
+  score: number;
+  /** Precisão em % (0 a 100), como o Oblivity mostra. */
+  accuracy?: number | null;
+  kills?: number | null;
+  hits?: number | null;
+  misses?: number | null;
+  /** Tempo médio para matar (ms). */
+  ttk_ms?: number | null;
+  /** Kills por minuto. */
+  kpm?: number | null;
+  /** Sensibilidade no Oblivity e DPI usados na run. */
+  sensitivity?: number | null;
+  dpi?: number | null;
+  play_time_minutes: number;
+  /** ScenarioID do Oblivity ("d" + id do Workshop). */
+  scenario_id?: string | null;
+  /** Fim da run (ISO). */
+  fim?: string | null;
+  /** Name da run no Oblivity ("<sessão>_<n>"), para não importar duas vezes. */
+  chave?: string | null;
+}
+
 export interface Partida {
   id: number;
   date: string;
@@ -189,6 +215,7 @@ export interface ValkData {
   aimlab: AimlabRun[];
   aimbeast: AimbeastRun[];
   easyaim: EasyAimRun[];
+  oblivity: OblivityRun[];
   partidas: Partida[];
   reacao: SessaoReacao[];
   mentalidade: RegistroMentalidade[];
@@ -275,6 +302,7 @@ export function dadosVazios(): ValkData {
     aimlab: [],
     aimbeast: [],
     easyaim: [],
+    oblivity: [],
     partidas: [],
     reacao: [],
     mentalidade: [],
@@ -523,7 +551,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
     versao: VERSAO,
     metas: { ...base.metas, ...(bruto.metas ?? {}) },
   };
-  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "easyaim", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
+  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "easyaim", "oblivity", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
     if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
   }
   d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
@@ -531,12 +559,13 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.aimbeast = d.aimbeast.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.easyaim = d.easyaim.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
+  d.oblivity = d.oblivity.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.alongamento = rotinaValida(bruto.alongamento);
   if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
     0,
-    ...[d.kovaaks, d.aimlab, d.aimbeast, d.easyaim, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
+    ...[d.kovaaks, d.aimlab, d.aimbeast, d.easyaim, d.oblivity, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
       (l as { id: number }[]).map((x) => Number(x.id) || 0),
     ),
   );
@@ -608,6 +637,7 @@ export function juntarEm(d: ValkData, novo: ValkData): number {
   juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
   juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
   juntar(d.easyaim, novo.easyaim ?? [], (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
+  juntar(d.oblivity, novo.oblivity ?? [], (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
   juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
   juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
   juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
@@ -672,6 +702,7 @@ export const AREAS_CSV: { chave: keyof ValkData; nome: string }[] = [
   { chave: "aimlab", nome: "Aim Lab" },
   { chave: "aimbeast", nome: "Aimbeast" },
   { chave: "easyaim", nome: "EasyAim" },
+  { chave: "oblivity", nome: "Oblivity" },
   { chave: "partidas", nome: "Partidas" },
   { chave: "reacao", nome: "Teste de reação" },
   { chave: "mentalidade", nome: "Mentalidade" },

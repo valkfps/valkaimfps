@@ -16,6 +16,8 @@ Datas são texto `AAAA-MM-DD` no horário local de quem registrou. Horários com
 | `kovaaks` | lista | Runs do KovaaK's. |
 | `aimlab` | lista | Runs do Aim Lab. |
 | `aimbeast` | lista | Runs do Aimbeast. Backups antigos sem essa lista continuam válidos. |
+| `easyaim` | lista | Runs do EasyAim. Opcional. |
+| `oblivity` | lista | Runs do Oblivity. Opcional. |
 | `partidas` | lista | Partidas de Valorant registradas. |
 | `reacao` | lista | Sessões do teste de reação. |
 | `mentalidade` | lista | Diário de mentalidade em 3 colunas. |
@@ -71,6 +73,13 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `leitura` (KovaaK's) | número | Versão do leitor que gerou a run. Runs com versão menor que a atual (hoje 3) são relidas uma vez na próxima sincronização para ganhar a duração real. |
 | `accuracy`, `task_id` (Aim Lab) | número ou null | `task_id` é o id da run no banco do Aim Lab; evita importar duas vezes. |
 | `accuracy`, `modo`, `chave` (Aimbeast) | | `modo` é `"Normal"`, `"Ranked"` ou `"Custom"`; `chave` identifica a run e evita duplicar. O tempo vem do `training_data` do jogo, dividido entre as runs do dia. |
+
+## `easyaim[]` e `oblivity[]`
+
+Mesmos campos básicos (`id`, `date`, `scenario_name`, `score`, `accuracy` em %, `play_time_minutes`), mais `fim` (fim da run, ISO), `scenario_id` e `chave` (identifica a run e evita duplicar).
+
+- EasyAim: `reaction_ms`. `chave` = `<usuário>|<fim em segundos>`.
+- Oblivity: `kills`, `hits`, `misses`, `ttk_ms`, `kpm`, `sensitivity` (escala do Oblivity), `dpi`. `scenario_id` é o ScenarioID do jogo (`d` + id do Workshop) e `chave` é o `Name` da run no arquivo (`<sessão>_<n>`). Vem de `%USERPROFILE%\AppData\LocalLow\Poly Games\Oblivity\Player\Trainer\RunStacks\*_runs\<n>`; o fim da run é a data do arquivo.
 
 ## `partidas[]`
 

@@ -635,6 +635,7 @@ export default function Dashboard() {
               <span>Al: {Math.round(summary.aimlab_time)}m</span>
               <span>Ab: {Math.round(summary.aimbeast_time)}m</span>
               {(summary.easyaim_time ?? 0) > 0 && <span>Ea: {Math.round(summary.easyaim_time ?? 0)}m</span>}
+              {(summary.oblivity_time ?? 0) > 0 && <span>Ob: {Math.round(summary.oblivity_time ?? 0)}m</span>}
             </div>
           </div>
 
@@ -994,7 +995,13 @@ export default function Dashboard() {
           </div>
 
           {/* Software Time Logs */}
-          <div className={`grid grid-cols-1 gap-3 pt-2 border-t border-border ${(summary.easyaim_time ?? 0) > 0 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+          <div className={`grid grid-cols-1 gap-3 pt-2 border-t border-border ${
+            (summary.easyaim_time ?? 0) > 0 && (summary.oblivity_time ?? 0) > 0
+              ? "sm:grid-cols-2 lg:grid-cols-5"
+              : (summary.easyaim_time ?? 0) > 0 || (summary.oblivity_time ?? 0) > 0
+                ? "sm:grid-cols-2 lg:grid-cols-4"
+                : "sm:grid-cols-3"
+          }`}>
             
             {/* Kovaaks */}
             <div className="p-3 bg-secondary/30 border border-border rounded-xl flex items-center justify-between">
@@ -1050,6 +1057,16 @@ export default function Dashboard() {
                 <div>
                   <span className="text-xs font-bold text-amber-400">🟨 EasyAim</span>
                   <div className="text-sm font-bold text-foreground">{Math.round(summary.easyaim_time ?? 0)} min</div>
+                </div>
+              </div>
+            )}
+
+            {/* Oblivity: só aparece quando há runs importadas no dia */}
+            {(summary.oblivity_time ?? 0) > 0 && (
+              <div className="p-3 bg-secondary/30 border border-border rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-cyan-400">🟦 Oblivity</span>
+                  <div className="text-sm font-bold text-foreground">{Math.round(summary.oblivity_time ?? 0)} min</div>
                 </div>
               </div>
             )}
