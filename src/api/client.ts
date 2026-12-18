@@ -93,6 +93,7 @@ export interface DailySummary {
   aimlab_time: number;
   aimbeast_time: number;
   easyaim_time?: number;
+  oblivity_time?: number;
   /** Minutos lançados à mão (sem as runs importadas). */
   aimlab_manual_minutes?: number;
   aimbeast_manual_minutes?: number;
@@ -408,6 +409,33 @@ export async function deleteEasyAimSession(id: number) {
   });
 }
 
+export interface OblivitySession {
+  id: number;
+  date: string;
+  scenario_name: string;
+  score: number;
+  accuracy?: number | null;
+  kills?: number | null;
+  ttk_ms?: number | null;
+  kpm?: number | null;
+  sensitivity?: number | null;
+  dpi?: number | null;
+  play_time_minutes: number;
+  fim?: string | null;
+}
+
+export async function getOblivitySessions(limit: number = 200): Promise<OblivitySession[]> {
+  return [...getDados().oblivity]
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.fim ?? "").localeCompare(a.fim ?? "") || b.id - a.id)
+    .slice(0, limit);
+}
+
+export async function deleteOblivitySession(id: number) {
+  alterar((d) => {
+    d.oblivity = d.oblivity.filter((x) => x.id !== id);
+  });
+}
+
 export async function updateKovaaksSession(id: number, updates: Partial<KovaaksSession>) {
   return alterar((d) => {
     const s = d.kovaaks.find((x) => x.id === id) ?? erro("Sessão não encontrada.");
@@ -581,15 +609,17 @@ function resumoDoDia(date: string): DailySummary {
   const al = d.aimlab.filter((a) => a.date === date);
   const ab = d.aimbeast.filter((a) => a.date === date);
   const ea = d.easyaim.filter((a) => a.date === date);
+  const ob = d.oblivity.filter((a) => a.date === date);
   const kovaaksTime = kov.reduce((s, k) => s + (k.play_time_minutes || 0), 0);
   const aimlabTime = r.aimlab_time_minutes + al.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
   const partidas = d.partidas.filter((p) => p.date === date);
   const dms = partidas.filter((p) => p.match_type.toLowerCase() === "dm").length;
   const comp = partidas.filter((p) => p.match_type.toLowerCase() === "comp").length;
 
-  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name), ...ab.map((a) => a.scenario_name), ...ea.map((a) => a.scenario_name)]);
+  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name), ...ab.map((a) => a.scenario_name), ...ea.map((a) => a.scenario_name), ...ob.map((a) => a.scenario_name)]);
   const aimbeastTime = r.aimbeast_time_minutes + ab.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
   const easyaimTime = ea.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
+  const oblivityTime = ob.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
   const warmupScenarios = d.aquecimento.map((w) => ({
     scenario_name: w.scenario_name,
     completed: isWarmupDone(w.scenario_name, cores),
@@ -599,7 +629,7 @@ function resumoDoDia(date: string): DailySummary {
 
   const treino = d.treino_forca.find((t) => t.date === date);
   const workoutDone = r.workout_done || !!treino;
-  const totalAim = kovaaksTime + aimlabTime + aimbeastTime + easyaimTime;
+  const totalAim = kovaaksTime + aimlabTime + aimbeastTime + easyaimTime + oblivityTime;
 
   return {
     date,
@@ -625,6 +655,7 @@ function resumoDoDia(date: string): DailySummary {
     aimlab_time: aimlabTime,
     aimbeast_time: aimbeastTime,
     easyaim_time: easyaimTime,
+    oblivity_time: oblivityTime,
     aimlab_manual_minutes: r.aimlab_time_minutes,
     aimbeast_manual_minutes: r.aimbeast_time_minutes,
     total_aim_time: totalAim,
@@ -675,6 +706,7 @@ export interface DailyHistoryPoint {
   aimlab_time: number;
   aimbeast_time: number;
   easyaim_time: number;
+  oblivity_time: number;
   target_aim_time: number;
   warmup_done: boolean;
   warmup_completed: number;
@@ -717,6 +749,7 @@ export async function getDailyHistory(endDate: string, days: number = 14): Promi
       aimlab_time: r1(s.aimlab_time),
       aimbeast_time: r1(s.aimbeast_time),
       easyaim_time: r1(s.easyaim_time ?? 0),
+      oblivity_time: r1(s.oblivity_time ?? 0),
       target_aim_time: s.target_aim_time,
       warmup_done: s.warmup_done,
       warmup_completed: s.warmup_scenarios.filter((w) => w.completed).length,
@@ -828,6 +861,8 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   const abQtd = somaPorData(d.aimbeast, () => 1);
   const eaTempo = somaPorData(d.easyaim, (a) => a.play_time_minutes || 0);
   const eaQtd = somaPorData(d.easyaim, () => 1);
+  const obTempo = somaPorData(d.oblivity, (a) => a.play_time_minutes || 0);
+  const obQtd = somaPorData(d.oblivity, () => 1);
   const dmsPorData = somaPorData(d.partidas.filter((p) => p.match_type.toLowerCase() === "dm"), () => 1);
   const compPorData = somaPorData(d.partidas.filter((p) => p.match_type.toLowerCase() === "comp"), () => 1);
 
@@ -840,7 +875,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   let streak = 0,
     seguidos = 0;
 
-  const datas = [...new Set([...rotinas.keys(), ...treinos.keys(), ...kovTempo.keys(), ...alTempo.keys(), ...abTempo.keys(), ...eaTempo.keys(), ...dmsPorData.keys(), alvo])]
+  const datas = [...new Set([...rotinas.keys(), ...treinos.keys(), ...kovTempo.keys(), ...alTempo.keys(), ...abTempo.keys(), ...eaTempo.keys(), ...obTempo.keys(), ...dmsPorData.keys(), alvo])]
     .filter((x) => x >= inicio)
     .sort();
 
@@ -852,8 +887,8 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     const vod = r?.vod_review_minutes ?? 0;
     const kt = kovTempo.get(dia) ?? 0;
     const at = (alTempo.get(dia) ?? 0) + (r?.aimlab_time_minutes ?? 0);
-    const aimDia = kt + at + (abTempo.get(dia) ?? 0) + (r?.aimbeast_time_minutes ?? 0) + (eaTempo.get(dia) ?? 0);
-    const aimQtd = (kovQtd.get(dia) ?? 0) + (alQtd.get(dia) ?? 0) + (abQtd.get(dia) ?? 0) + (eaQtd.get(dia) ?? 0);
+    const aimDia = kt + at + (abTempo.get(dia) ?? 0) + (r?.aimbeast_time_minutes ?? 0) + (eaTempo.get(dia) ?? 0) + (obTempo.get(dia) ?? 0);
+    const aimQtd = (kovQtd.get(dia) ?? 0) + (alQtd.get(dia) ?? 0) + (abQtd.get(dia) ?? 0) + (eaQtd.get(dia) ?? 0) + (obQtd.get(dia) ?? 0);
     const efetivas = (dmsPorData.get(dia) ?? 0) + (compPorData.get(dia) ?? 0);
 
     let waterXp = Math.min(60, Math.floor(water / 50));

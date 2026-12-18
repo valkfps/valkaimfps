@@ -15,7 +15,7 @@ import {
   type Tag,
 } from "./taxonomia";
 
-export type Software = "KovaaK's" | "Aim Lab" | "Aimbeast" | "EasyAim";
+export type Software = "KovaaK's" | "Aim Lab" | "Aimbeast" | "EasyAim" | "Oblivity";
 
 export interface LinhaCenario {
   /** Nome normalizado; é a chave das escolhas manuais. */
@@ -45,6 +45,7 @@ export function cenariosNoPeriodo(d: ValkData, desde: string | null): LinhaCenar
     ["Aim Lab", d.aimlab.map((a) => ({ date: a.date, nome: a.task_name, score: a.score, minutos: a.play_time_minutes }))],
     ["Aimbeast", d.aimbeast.map((a) => ({ date: a.date, nome: a.scenario_name, score: a.score, minutos: a.play_time_minutes }))],
     ["EasyAim", d.easyaim.map((a) => ({ date: a.date, nome: a.scenario_name, score: a.score, minutos: a.play_time_minutes }))],
+    ["Oblivity", d.oblivity.map((a) => ({ date: a.date, nome: a.scenario_name, score: a.score, minutos: a.play_time_minutes, tiros: a.hits != null && a.misses != null ? a.hits + a.misses : null, kills: a.kills }))],
   ];
 
   const linhas: LinhaCenario[] = [];

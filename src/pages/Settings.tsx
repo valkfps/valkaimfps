@@ -91,6 +91,7 @@ import {
   type ResultadoAimbeast,
 } from "@/data/aimbeast";
 import { CAMINHO_EASYAIM, PASTA_EASYAIM, importarArquivosEasyAim, type ResultadoEasyAim } from "@/data/easyaim";
+import { CAMINHO_OBLIVITY, PASTA_OBLIVITY, importarArquivosOblivity, type ResultadoOblivity } from "@/data/oblivity";
 import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
 
@@ -112,6 +113,7 @@ function contar(d: ValkData) {
     ["runs do Aim Lab", d.aimlab.length],
     ["runs do Aimbeast", d.aimbeast.length],
     ["runs do EasyAim", d.easyaim.length],
+    ["runs do Oblivity", d.oblivity.length],
     ["partidas", d.partidas.length],
     ["testes de reação", d.reacao.length],
     ["registros de mentalidade", d.mentalidade.length],
@@ -151,6 +153,10 @@ export default function Settings() {
   const easyaimPastaInput = useRef<HTMLInputElement>(null);
   const easyaimArquivosInput = useRef<HTMLInputElement>(null);
   const [caminhoCopiado, setCaminhoCopiado] = useState(false);
+  const [oblivityOcupado, setOblivityOcupado] = useState(false);
+  const [resultadoOblivity, setResultadoOblivity] = useState<ResultadoOblivity | null>(null);
+  const [caminhoOblivityCopiado, setCaminhoOblivityCopiado] = useState(false);
+  const oblivityPastaInput = useRef<HTMLInputElement>(null);
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
@@ -361,6 +367,31 @@ export default function Settings() {
     }
   };
 
+  /* ─── Oblivity ─── */
+
+  const rodarOblivity = async (files: File[]) => {
+    try {
+      setOblivityOcupado(true);
+      const r = await importarArquivosOblivity(files);
+      setResultadoOblivity(r);
+      avisar("ok", `Oblivity: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+    } catch (e) {
+      if (!cancelado(e)) avisar("erro", msgErro(e));
+    } finally {
+      setOblivityOcupado(false);
+    }
+  };
+
+  const copiarCaminhoOblivity = async () => {
+    try {
+      await navigator.clipboard.writeText(CAMINHO_OBLIVITY);
+      setCaminhoOblivityCopiado(true);
+      setTimeout(() => setCaminhoOblivityCopiado(false), 2000);
+    } catch {
+      /* sem área de transferência: a pessoa copia à mão */
+    }
+  };
+
   /* ─── Aimbeast ─── */
 
   const rodarAimbeast = async (fn: () => Promise<ResultadoAimbeast>) => {
@@ -416,7 +447,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab, Aimbeast e EasyAim, metas e aquecimento" />
+      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab, Aimbeast, EasyAim e Oblivity, metas e aquecimento" />
 
       <div className="p-6 max-w-4xl space-y-6">
         {aviso && (
@@ -1089,6 +1120,84 @@ export default function Settings() {
                 <div className="text-emerald-400">
                   Recordes: {resultadoEasyaim.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
                   {resultadoEasyaim.recordes.length > 8 ? ` e mais ${resultadoEasyaim.recordes.length - 8}` : ""}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* ── Oblivity ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <FolderOpen className="w-5 h-5 text-rose-400" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar do Oblivity</h3>
+              <p className="text-xs text-muted-foreground">
+                Lê as runs que o Oblivity guarda no seu PC (score, precisão, kills, TTK, sensibilidade e duração). Nada é enviado.
+              </p>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground space-y-1.5">
+            <p>
+              Onde fica: clique em “Enviar a pasta do Oblivity”, cole{" "}
+              <button onClick={copiarCaminhoOblivity} className="underline decoration-dotted text-rose-300" title="Copiar o caminho">
+                <code>{CAMINHO_OBLIVITY}</code>
+              </button>{" "}
+              {caminhoOblivityCopiado ? <span className="text-emerald-400">(copiado)</span> : null} na barra de endereço da janela,
+              aperte Enter e escolha a pasta <code>{PASTA_OBLIVITY}</code>. O navegador vai perguntar se pode enviar os
+              arquivos: pode confirmar, eles são lidos só aqui no navegador (só as runs e os nomes dos cenários são abertos).
+            </p>
+            <p>
+              Mandando a pasta <code>Oblivity</code> inteira, os cenários do Workshop entram com o nome certo. Se mandar só a
+              <code> Player\Trainer\RunStacks</code>, as runs entram com o código do cenário e ganham o nome na próxima vez
+              que você enviar a pasta inteira.
+            </p>
+            <p>
+              Como no EasyAim, o Chrome e o Edge não deixam sites abrirem pastas dentro de AppData, então é só repetir o envio
+              quando quiser atualizar (as runs repetidas são ignoradas).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => oblivityPastaInput.current?.click()}
+              disabled={oblivityOcupado}
+              className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+            >
+              {oblivityOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+              Enviar a pasta do Oblivity
+            </button>
+            <input
+              ref={(el) => {
+                oblivityPastaInput.current = el;
+                if (el) el.setAttribute("webkitdirectory", "");
+              }}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const files = e.target.files ? [...e.target.files] : [];
+                if (files.length) rodarOblivity(files);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {resultadoOblivity && (
+            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
+              <div>
+                {resultadoOblivity.lidos} run(s) no Oblivity: <strong>{resultadoOblivity.novos} nova(s)</strong>,{" "}
+                {resultadoOblivity.repetidos} já salvas.
+              </div>
+              {resultadoOblivity.semNome > 0 && (
+                <div className="text-amber-400">
+                  {resultadoOblivity.semNome} cenário(s) ficaram sem nome. Envie a pasta Oblivity inteira para trazer os nomes.
+                </div>
+              )}
+              {resultadoOblivity.recordes.length > 0 && (
+                <div className="text-emerald-400">
+                  Recordes: {resultadoOblivity.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
+                  {resultadoOblivity.recordes.length > 8 ? ` e mais ${resultadoOblivity.recordes.length - 8}` : ""}
                 </div>
               )}
             </div>

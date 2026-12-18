@@ -69,6 +69,7 @@ const LISTAS_COM_ID = [
   "aimlab",
   "aimbeast",
   "easyaim",
+  "oblivity",
   "partidas",
   "reacao",
   "mentalidade",

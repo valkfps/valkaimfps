@@ -87,6 +87,7 @@ function ChartTooltip({ active, payload, unit, format }: any) {
         <p className="text-muted-foreground mt-0.5">
           Kv {Math.round(point.kovaaks_time)} · Al {Math.round(point.aimlab_time)} · Ab {Math.round(point.aimbeast_time)}
           {point.easyaim_time > 0 ? ` · Ea ${Math.round(point.easyaim_time)}` : ""}
+          {point.oblivity_time > 0 ? ` · Ob ${Math.round(point.oblivity_time)}` : ""}
         </p>
       )}
     </div>
