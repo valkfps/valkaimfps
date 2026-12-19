@@ -10,9 +10,14 @@
 
 import { rotinaValida, type RotinaAlongamento } from "./alongamento";
 import type { ClassificacaoManual } from "./taxonomia";
+import { normalizarProtocolo, protocoloVazio, LISTAS_PROTOCOLO, type Protocolo } from "./protocolo";
 
 export const FORMATO = "valkaim";
-export const VERSAO = 1;
+/**
+ * 2 = backup com o caderno do ValkTac (`protocolo`). Uma versão antiga do app, ao ver uma cópia 2 na nuvem,
+ * pede para atualizar a página em vez de sincronizar e perder o caderno.
+ */
+export const VERSAO = 2;
 
 export interface Metas {
   target_water_ml: number;
@@ -225,6 +230,8 @@ export interface ValkData {
   classificacao: Record<string, ClassificacaoManual>;
   /** Rotina de alongamento editada pela pessoa; null = sugestão padrão. */
   alongamento: RotinaAlongamento | null;
+  /** Caderno do protocolo, preenchido no ValkTac (ver protocolo.ts). */
+  protocolo: Protocolo;
   /** Próximo id livre (ids são únicos no arquivo inteiro). */
   proximo_id: number;
 }
@@ -310,6 +317,7 @@ export function dadosVazios(): ValkData {
     aquecimento,
     classificacao: {},
     alongamento: null,
+    protocolo: protocoloVazio(),
     proximo_id: aquecimento.length + 1,
   };
 }
@@ -561,6 +569,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.easyaim = d.easyaim.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.oblivity = d.oblivity.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.alongamento = rotinaValida(bruto.alongamento);
+  d.protocolo = normalizarProtocolo(bruto.protocolo);
   if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
@@ -644,6 +653,19 @@ export function juntarEm(d: ValkData, novo: ValkData): number {
   juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
   juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
   if (!d.alongamento && novo.alongamento) d.alongamento = novo.alongamento;
+  // Caderno do ValkTac: ids são UUID, então basta trazer o que não existe aqui
+  const prot = normalizarProtocolo(novo.protocolo);
+  for (const k of LISTAS_PROTOCOLO) {
+    const vistos = new Set(d.protocolo[k].map((x) => x.id));
+    for (const x of prot[k] as { id: string }[]) {
+      if (vistos.has(x.id)) continue;
+      (d.protocolo[k] as { id: string }[]).push(x);
+      adicionados++;
+    }
+  }
+  for (const [k, v] of Object.entries(prot.config)) {
+    if (v && !(d.protocolo.config as unknown as Record<string, unknown>)[k]) (d.protocolo.config as unknown as Record<string, unknown>)[k] = v;
+  }
   for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
     if (!d.classificacao[k]) {
       d.classificacao[k] = v;

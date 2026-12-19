@@ -12,6 +12,7 @@
  */
 
 import type { ValkData } from "./store";
+import { LISTAS_PROTOCOLO, normalizarProtocolo } from "./protocolo";
 
 type Obj = Record<string, unknown>;
 
@@ -106,6 +107,23 @@ export function mesclar3(base: ValkData, local: ValkData, remoto: ValkData): Val
   r.classificacao = Object.fromEntries(classif);
 
   r.metas = mesclarCampos(base.metas, local.metas, remoto.metas);
+
+  // Caderno do ValkTac: itens com id de texto (UUID); colisão só se for o mesmo item, então mescla campos
+  const pb = normalizarProtocolo(base.protocolo);
+  const pl = normalizarProtocolo(local.protocolo);
+  const pr = normalizarProtocolo(remoto.protocolo);
+  const prot = { ...pl };
+  for (const nome of LISTAS_PROTOCOLO) {
+    const porId = (l: { id: string }[]) => new Map(l.map((x) => [x.id, x]));
+    (prot as unknown as Record<string, unknown[]>)[nome] = mesclarMapa(
+      porId(pb[nome] as { id: string }[]),
+      porId(pl[nome] as { id: string }[]),
+      porId(pr[nome] as { id: string }[]),
+      (l, rem) => [mesclarCampos(undefined, l, rem)],
+    );
+  }
+  prot.config = mesclarCampos(pb.config, pl.config, pr.config);
+  r.protocolo = prot;
   r.alongamento = igual(local.alongamento, base.alongamento) ? remoto.alongamento : local.alongamento;
 
   // A mesma partida puxada da HenrikDev nos dois aparelhos antes de sincronizar: fica uma só
