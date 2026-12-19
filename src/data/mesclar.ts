@@ -12,7 +12,7 @@
  */
 
 import type { ValkData } from "./store";
-import { LISTAS_PROTOCOLO, normalizarProtocolo } from "./protocolo";
+import { LISTAS_PROTOCOLO, normalizarProtocolo, integracaoValida } from "./protocolo";
 
 type Obj = Record<string, unknown>;
 
@@ -124,6 +124,7 @@ export function mesclar3(base: ValkData, local: ValkData, remoto: ValkData): Val
   }
   prot.config = mesclarCampos(pb.config, pl.config, pr.config);
   r.protocolo = prot;
+  r.valktac = mesclarCampos(integracaoValida(base.valktac), integracaoValida(local.valktac), integracaoValida(remoto.valktac));
   r.alongamento = igual(local.alongamento, base.alongamento) ? remoto.alongamento : local.alongamento;
 
   // A mesma partida puxada da HenrikDev nos dois aparelhos antes de sincronizar: fica uma só

@@ -96,6 +96,21 @@ export interface Protocolo {
   config: ConfigCaderno;
 }
 
+/**
+ * Integração com o ValkTac: opcional, ligada em Dados e ajustes (ou ao conectar pelo ValkTac).
+ * Desligada, o caderno continua guardado no backup, mas some do ValkAim e o ValkTac para de sincronizar.
+ */
+export interface IntegracaoValkTac {
+  ativo: boolean;
+  /** Somar os minutos de VOD do caderno na meta do dia. */
+  vod: boolean;
+}
+
+export function integracaoValida(bruto: unknown): IntegracaoValkTac {
+  const b = (bruto && typeof bruto === "object" ? bruto : {}) as Partial<IntegracaoValkTac>;
+  return { ativo: b.ativo === true, vod: b.vod !== false };
+}
+
 export const LISTAS_PROTOCOLO = ["diario", "lineups", "leaks", "funcao", "semanal"] as const;
 
 export function protocoloVazio(): Protocolo {

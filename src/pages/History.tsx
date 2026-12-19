@@ -12,6 +12,7 @@ import ListaPorDia from "@/components/common/ListaPorDia";
 import { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
 import { URL_VALKTAC } from "@/data/protocolo";
+import { getDados } from "@/data/store";
 
 const CHAVE_PERIODO = "valkaim-historico-periodo";
 function periodoSalvo(): number {
@@ -403,16 +404,16 @@ export default function History() {
 
           {activeTab === 'anotacoes' && (
             <>
-              <p className="text-sm text-muted-foreground mb-4">
+              {getDados().valktac.ativo && <p className="text-sm text-muted-foreground mb-4">
                 O diário do protocolo de revisão (3 linhas, dry-run, leaks) é preenchido no{' '}
                 <a href={`${URL_VALKTAC}/caderno/`} target="_blank" rel="noopener noreferrer" className="text-purple-400 underline underline-offset-2">
                   Caderno do ValkTac
                 </a>{' '}
                 e aparece aqui junto com as anotações do painel, com a mesma frase de sincronização.
-              </p>
+              </p>}
               <ListaPorDia
                 itens={noPeriodo(anotacoes)}
-                vazio="Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, ou no Caderno do ValkTac."
+                vazio={getDados().valktac.ativo ? "Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, ou no Caderno do ValkTac." : "Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, e clique em Salvar Anotações."}
                 resumo={(dia) => (dia[0].vod_minutes ? `${Math.round(dia[0].vod_minutes)} min de estudo` : "anotação")}
                 renderItem={(n) => (
                   <div key={n.id} className="space-y-2">

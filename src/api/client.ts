@@ -11,6 +11,12 @@ import {
 } from "@/data/store";
 import { playedCores, isWarmupDone } from "@/data/warmup";
 import { vodDoCaderno, type DiaCaderno } from "@/data/protocolo";
+import type { ValkData } from "@/data/store";
+
+/** Minutos de VOD do caderno do ValkTac por dia, só com a integração e a soma ligadas. */
+function vodCaderno(d: ValkData): Map<string, number> {
+  return d.valktac.ativo && d.valktac.vod ? vodDoCaderno(d.protocolo) : new Map();
+}
 
 
 /* ─── Interfaces ─────────────────────────────────────── */
@@ -606,7 +612,7 @@ function resumoDoDia(date: string): DailySummary {
   const m = metas();
   const r = acharDia(date) ?? diaVazio(date);
   // Minutos de VOD: o maior entre o painel e o caderno do ValkTac (não soma, para não contar duas vezes)
-  const vodDia = Math.max(r.vod_review_minutes, vodDoCaderno(d.protocolo).get(date) ?? 0);
+  const vodDia = Math.max(r.vod_review_minutes, vodCaderno(d).get(date) ?? 0);
 
   const kov = d.kovaaks.filter((k) => k.date === date);
   const al = d.aimlab.filter((a) => a.date === date);
@@ -855,7 +861,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     return out;
   };
   const rotinas = new Map(d.diario.filter((r) => r.date >= inicio).map((r) => [r.date, r]));
-  const vodCad = vodDoCaderno(d.protocolo);
+  const vodCad = vodCaderno(d);
   const treinos = new Map(d.treino_forca.filter((t) => t.date >= inicio).map((t) => [t.date, t]));
   const kovTempo = somaPorData(d.kovaaks, (k) => k.play_time_minutes || 0);
   const kovQtd = somaPorData(d.kovaaks, () => 1);
@@ -1304,8 +1310,8 @@ export interface AnotacaoDia {
 export async function getAnotacoes(): Promise<AnotacaoDia[]> {
   const d = getDados();
   const caderno = new Map<string, DiaCaderno[]>();
-  for (const c of d.protocolo.diario) caderno.set(c.data, [...(caderno.get(c.data) ?? []), c]);
-  const vodCad = vodDoCaderno(d.protocolo);
+  if (d.valktac.ativo) for (const c of d.protocolo.diario) caderno.set(c.data, [...(caderno.get(c.data) ?? []), c]);
+  const vodCad = vodCaderno(d);
   const porDia = new Map(d.diario.map((r) => [r.date, r]));
   const datas = new Set([...d.diario.filter((r) => (r.vod_notes ?? "").trim()).map((r) => r.date), ...caderno.keys()]);
   return [...datas]

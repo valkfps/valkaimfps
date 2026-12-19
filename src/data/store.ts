@@ -10,7 +10,7 @@
 
 import { rotinaValida, type RotinaAlongamento } from "./alongamento";
 import type { ClassificacaoManual } from "./taxonomia";
-import { normalizarProtocolo, protocoloVazio, LISTAS_PROTOCOLO, type Protocolo } from "./protocolo";
+import { normalizarProtocolo, protocoloVazio, integracaoValida, LISTAS_PROTOCOLO, type Protocolo, type IntegracaoValkTac } from "./protocolo";
 
 export const FORMATO = "valkaim";
 /**
@@ -232,6 +232,8 @@ export interface ValkData {
   alongamento: RotinaAlongamento | null;
   /** Caderno do protocolo, preenchido no ValkTac (ver protocolo.ts). */
   protocolo: Protocolo;
+  /** Integração com o ValkTac (opcional, desligada por padrão). */
+  valktac: IntegracaoValkTac;
   /** Próximo id livre (ids são únicos no arquivo inteiro). */
   proximo_id: number;
 }
@@ -318,6 +320,7 @@ export function dadosVazios(): ValkData {
     classificacao: {},
     alongamento: null,
     protocolo: protocoloVazio(),
+    valktac: integracaoValida(null),
     proximo_id: aquecimento.length + 1,
   };
 }
@@ -570,6 +573,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.oblivity = d.oblivity.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.alongamento = rotinaValida(bruto.alongamento);
   d.protocolo = normalizarProtocolo(bruto.protocolo);
+  d.valktac = integracaoValida(bruto.valktac);
   if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(

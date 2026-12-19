@@ -6,7 +6,8 @@
  * link, servidor nem histórico.
  */
 import { useState } from "react";
-import { configNuvem, ligarNuvem } from "@/data/nuvem";
+import { configNuvem, ligarNuvem, sincronizarNuvem } from "@/data/nuvem";
+import { alterar, getDados } from "@/data/store";
 import { URL_VALKTAC } from "@/data/protocolo";
 
 const ORIGENS = [URL_VALKTAC, "http://localhost:4321"];
@@ -20,13 +21,20 @@ export default function ConectarValkTac() {
   const [fase, setFase] = useState<"pronto" | "enviando" | "feito" | "erro">("pronto");
   const [erro, setErro] = useState("");
   const temFrase = !!configNuvem();
+  const ativo = getDados().valktac.ativo;
   const destino = origemPedida();
   const aberto = typeof window !== "undefined" && !!window.opener;
 
   async function conectar() {
     setFase("enviando");
     try {
+      // Conectar é o "sim" para a integração (opcional): liga aqui e espalha para os outros aparelhos
+      if (!getDados().valktac.ativo) alterar((d) => {
+        d.valktac = { ...d.valktac, ativo: true };
+      });
       const frase = configNuvem()?.frase ?? (await ligarNuvem());
+      // O ValkTac só sincroniza com a integração ligada na nuvem: envia antes de entregar a frase
+      await sincronizarNuvem();
       if (!window.opener) throw new Error("A janela do ValkTac foi fechada. Abra o Caderno e clique em Conectar de novo.");
       window.opener.postMessage({ tipo: "valkaim-frase", frase }, destino);
       setFase("feito");
@@ -58,6 +66,12 @@ export default function ConectarValkTac() {
               A frase vai direto para a janela do ValkTac, sem passar por link nem servidor. O servidor continua guardando só
               dados cifrados.
             </p>
+            {!ativo && (
+              <p className="text-sm text-amber-400">
+                A integração com o ValkTac é opcional e está desligada. Conectar liga a integração (dá para desligar depois em Dados e
+                ajustes).
+              </p>
+            )}
             {!temFrase && (
               <p className="text-sm text-amber-400">
                 A sincronização ainda não está ligada neste aparelho. Ao conectar, ela é ligada e uma frase nova é criada (ela
@@ -70,7 +84,7 @@ export default function ConectarValkTac() {
               disabled={fase === "enviando"}
               className="w-full rounded-lg bg-rose-500 hover:bg-rose-600 disabled:opacity-60 text-white font-semibold py-3"
             >
-              {fase === "enviando" ? "Conectando..." : temFrase ? "Conectar" : "Ligar a sincronização e conectar"}
+              {fase === "enviando" ? "Conectando..." : temFrase ? (ativo ? "Conectar" : "Ligar a integração e conectar") : "Ligar a sincronização e conectar"}
             </button>
             <button onClick={() => window.close()} className="w-full rounded-lg bg-secondary py-3 text-sm">
               Cancelar

@@ -24,10 +24,12 @@ import {
   User,
   X,
   Bell,
+  NotebookPen,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ValorantHenrik from "@/components/common/ValorantHenrik";
 import SincronizarAparelhos from "@/components/common/SincronizarAparelhos";
+import ValkTacIntegracao from "@/components/common/ValkTacIntegracao";
 import Notificacoes from "@/components/common/Notificacoes";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
@@ -497,6 +499,18 @@ export default function Settings() {
             </div>
           </div>
           <SincronizarAparelhos avisar={avisar} />
+        </section>
+
+        {/* ── Caderno do ValkTac (opcional) ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <NotebookPen className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Caderno do ValkTac</h3>
+              <p className="text-xs text-muted-foreground">Opcional: junta o diário de revisão do ValkTac às suas anotações.</p>
+            </div>
+          </div>
+          <ValkTacIntegracao />
         </section>
 
         {/* ── Notificações ── */}
