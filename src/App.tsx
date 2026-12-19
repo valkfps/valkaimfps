@@ -5,11 +5,13 @@ import History from "@/pages/History";
 import TrainingLog from "@/pages/TrainingLog";
 import Settings from "@/pages/Settings";
 import AimAnalysis from "@/pages/AimAnalysis";
+import ConectarValkTac from "@/pages/ConectarValkTac";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="conectar-valktac" element={<ConectarValkTac />} />
         <Route path="/" element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="history" element={<History />} />

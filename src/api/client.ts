@@ -10,6 +10,13 @@ import {
   type Metas,
 } from "@/data/store";
 import { playedCores, isWarmupDone } from "@/data/warmup";
+import { vodDoCaderno, type DiaCaderno } from "@/data/protocolo";
+import type { ValkData } from "@/data/store";
+
+/** Minutos de VOD do caderno do ValkTac por dia, só com a integração e a soma ligadas. */
+function vodCaderno(d: ValkData): Map<string, number> {
+  return d.valktac.ativo && d.valktac.vod ? vodDoCaderno(d.protocolo) : new Map();
+}
 
 
 /* ─── Interfaces ─────────────────────────────────────── */
@@ -604,6 +611,8 @@ function resumoDoDia(date: string): DailySummary {
   const d = getDados();
   const m = metas();
   const r = acharDia(date) ?? diaVazio(date);
+  // Minutos de VOD: o maior entre o painel e o caderno do ValkTac (não soma, para não contar duas vezes)
+  const vodDia = Math.max(r.vod_review_minutes, vodCaderno(d).get(date) ?? 0);
 
   const kov = d.kovaaks.filter((k) => k.date === date);
   const al = d.aimlab.filter((a) => a.date === date);
@@ -667,7 +676,7 @@ function resumoDoDia(date: string): DailySummary {
     target_comp_matches: m.target_comp_matches,
     effective_dms: dms + comp,
     target_partidas: metaPartidas(m),
-    vod_review_minutes: r.vod_review_minutes,
+    vod_review_minutes: vodDia,
     target_vod_minutes: m.target_vod_minutes,
     vod_notes: r.vod_notes,
     wasted_time_minutes: r.wasted_time_minutes,
@@ -682,7 +691,7 @@ function resumoDoDia(date: string): DailySummary {
       range: r.the_range_done,
       dms,
       comp,
-      vod: r.vod_review_minutes,
+      vod: vodDia,
       workout: workoutDone,
       date,
     }),
@@ -852,6 +861,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     return out;
   };
   const rotinas = new Map(d.diario.filter((r) => r.date >= inicio).map((r) => [r.date, r]));
+  const vodCad = vodCaderno(d);
   const treinos = new Map(d.treino_forca.filter((t) => t.date >= inicio).map((t) => [t.date, t]));
   const kovTempo = somaPorData(d.kovaaks, (k) => k.play_time_minutes || 0);
   const kovQtd = somaPorData(d.kovaaks, () => 1);
@@ -884,7 +894,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     const water = r?.water_ml ?? 0;
     const cardioMin = r?.cardio_minutes ?? 0;
     const workout = (r?.workout_done ?? false) || treinos.has(dia);
-    const vod = r?.vod_review_minutes ?? 0;
+    const vod = Math.max(r?.vod_review_minutes ?? 0, vodCad.get(dia) ?? 0);
     const kt = kovTempo.get(dia) ?? 0;
     const at = (alTempo.get(dia) ?? 0) + (r?.aimlab_time_minutes ?? 0);
     const aimDia = kt + at + (abTempo.get(dia) ?? 0) + (r?.aimbeast_time_minutes ?? 0) + (eaTempo.get(dia) ?? 0) + (obTempo.get(dia) ?? 0);
@@ -1292,12 +1302,29 @@ export interface AnotacaoDia {
   date: string;
   texto: string;
   vod_minutes: number;
+  /** Notas do caderno do ValkTac (protocolo) desse dia. */
+  caderno: DiaCaderno[];
 }
 
+/** Anotações do painel e do caderno do ValkTac, juntas por dia. */
 export async function getAnotacoes(): Promise<AnotacaoDia[]> {
-  return getDados()
-    .diario.filter((r) => (r.vod_notes ?? "").trim())
-    .map((r) => ({ id: Number(r.date.replace(/-/g, "")), date: r.date, texto: (r.vod_notes ?? "").trim(), vod_minutes: r.vod_review_minutes }))
+  const d = getDados();
+  const caderno = new Map<string, DiaCaderno[]>();
+  if (d.valktac.ativo) for (const c of d.protocolo.diario) caderno.set(c.data, [...(caderno.get(c.data) ?? []), c]);
+  const vodCad = vodCaderno(d);
+  const porDia = new Map(d.diario.map((r) => [r.date, r]));
+  const datas = new Set([...d.diario.filter((r) => (r.vod_notes ?? "").trim()).map((r) => r.date), ...caderno.keys()]);
+  return [...datas]
+    .map((date) => {
+      const r = porDia.get(date);
+      return {
+        id: Number(date.replace(/-/g, "")),
+        date,
+        texto: (r?.vod_notes ?? "").trim(),
+        vod_minutes: Math.max(r?.vod_review_minutes ?? 0, vodCad.get(date) ?? 0),
+        caderno: caderno.get(date) ?? [],
+      };
+    })
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 

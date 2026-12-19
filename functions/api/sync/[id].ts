@@ -10,7 +10,13 @@
  * GET    /api/sync/:id                      → bytes + cabeçalho X-Rev (404 se não existe)
  * PUT    /api/sync/:id  (X-Base-Rev: n)     → grava se a revisão atual ainda for n (senão 409)
  * DELETE /api/sync/:id                      → apaga
+ *
+ * CORS: o ValkTac (valktac.valkaim.app) lê e grava o caderno nesta mesma cópia, então GET e PUT aceitam
+ * essa origem. DELETE continua só pelo próprio ValkAim. Não abre nada novo: os dados já são cifrados
+ * no navegador e o id sai da frase.
  */
+
+const ORIGENS = new Set(["https://valktac.valkaim.app", "http://localhost:4321"]);
 
 interface KV {
   getWithMetadata<M>(chave: string, tipo: "arrayBuffer"): Promise<{ value: ArrayBuffer | null; metadata: M | null }>;
@@ -35,13 +41,37 @@ interface Meta {
 
 const LIMITE = 10 * 1024 * 1024;
 
+function cors(request: Request): Record<string, string> {
+  const origem = request.headers.get("Origin");
+  if (!origem || !ORIGENS.has(origem)) return {};
+  return {
+    "Access-Control-Allow-Origin": origem,
+    "Access-Control-Allow-Methods": "GET, PUT",
+    "Access-Control-Allow-Headers": "Content-Type, X-Base-Rev",
+    "Access-Control-Expose-Headers": "X-Rev",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin",
+  };
+}
+
 const json = (corpo: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(corpo), {
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extra },
   });
 
-export async function onRequest({ request, env, params }: Contexto): Promise<Response> {
+export async function onRequest(ctx: Contexto): Promise<Response> {
+  const h = cors(ctx.request);
+  if (ctx.request.method === "OPTIONS") return new Response(null, { status: h["Access-Control-Allow-Origin"] ? 204 : 403, headers: h });
+  // De outra origem (o ValkTac), só ler e gravar
+  if (h["Access-Control-Allow-Origin"] && !["GET", "PUT"].includes(ctx.request.method)) return json({ erro: "Método não permitido." }, 405, h);
+  const resp = await responder(ctx);
+  const final = new Response(resp.body, resp);
+  for (const [k, v] of Object.entries(h)) final.headers.set(k, v);
+  return final;
+}
+
+async function responder({ request, env, params }: Contexto): Promise<Response> {
   const id = String(params.id ?? "");
   if (!/^[0-9a-f]{64}$/.test(id)) return json({ erro: "Endereço de sincronização inválido." }, 400);
   if (!env.SYNC) return json({ erro: "A sincronização ainda não foi configurada neste site." }, 503);

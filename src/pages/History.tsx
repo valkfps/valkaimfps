@@ -11,6 +11,8 @@ import Header from "@/components/layout/Header";
 import ListaPorDia from "@/components/common/ListaPorDia";
 import { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
+import { URL_VALKTAC } from "@/data/protocolo";
+import { getDados } from "@/data/store";
 
 const CHAVE_PERIODO = "valkaim-historico-periodo";
 function periodoSalvo(): number {
@@ -401,16 +403,57 @@ export default function History() {
           )}
 
           {activeTab === 'anotacoes' && (
-            <ListaPorDia
-              itens={noPeriodo(anotacoes)}
-              vazio="Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, e clique em Salvar Anotações."
-              resumo={(dia) => (dia[0].vod_minutes ? `${Math.round(dia[0].vod_minutes)} min de estudo` : "anotação")}
-              renderItem={(n) => (
-                <p key={n.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg text-sm whitespace-pre-wrap break-words">
-                  {n.texto}
-                </p>
-              )}
-            />
+            <>
+              {getDados().valktac.ativo && <p className="text-sm text-muted-foreground mb-4">
+                O diário do protocolo de revisão (3 linhas, dry-run, leaks) é preenchido no{' '}
+                <a href={`${URL_VALKTAC}/caderno/`} target="_blank" rel="noopener noreferrer" className="text-purple-400 underline underline-offset-2">
+                  Caderno do ValkTac
+                </a>{' '}
+                e aparece aqui junto com as anotações do painel, com a mesma frase de sincronização.
+              </p>}
+              <ListaPorDia
+                itens={noPeriodo(anotacoes)}
+                vazio={getDados().valktac.ativo ? "Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, ou no Caderno do ValkTac." : "Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, e clique em Salvar Anotações."}
+                resumo={(dia) => (dia[0].vod_minutes ? `${Math.round(dia[0].vod_minutes)} min de estudo` : "anotação")}
+                renderItem={(n) => (
+                  <div key={n.id} className="space-y-2">
+                    {n.texto && (
+                      <p className="bg-secondary/30 border border-border px-4 py-3 rounded-lg text-sm whitespace-pre-wrap break-words">
+                        {n.texto}
+                      </p>
+                    )}
+                    {n.caderno.map((c) => (
+                      <div key={c.id} className="bg-purple-500/5 border border-purple-500/30 px-4 py-3 rounded-lg text-sm space-y-1 break-words">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-purple-400">
+                            Caderno do ValkTac{[c.mapa, c.lado, c.funcao].filter(Boolean).length ? ` · ${[c.mapa, c.lado, c.funcao].filter(Boolean).join(' · ')}` : ''}
+                          </span>
+                          <a
+                            href={`${URL_VALKTAC}/caderno/#dia-${c.data}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-purple-400 underline underline-offset-2"
+                          >
+                            Abrir no ValkTac
+                          </a>
+                        </div>
+                        {c.padrao && <p><span className="text-muted-foreground">Padrão que repito: </span>{c.padrao}</p>}
+                        {c.pulou && <p><span className="text-muted-foreground">Função que pulei: </span>{c.pulou}</p>}
+                        {c.drill && <p><span className="text-muted-foreground">Drill de hoje: </span>{c.drill}</p>}
+                        {c.vazou && <p><span className="text-muted-foreground">Vazou de novo: </span>{c.vazou}</p>}
+                        {(c.vod_min > 0 || c.custom_min > 0) && (
+                          <p className="text-xs text-muted-foreground">
+                            {c.vod_min > 0 ? `${c.vod_min} min de VOD` : ''}
+                            {c.vod_min > 0 && c.custom_min > 0 ? ' · ' : ''}
+                            {c.custom_min > 0 ? `${c.custom_min} min de custom` : ''}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              />
+            </>
           )}
 
           {activeTab === 'mentalidade' && (
