@@ -112,7 +112,7 @@ export function mesclar3(base: ValkData, local: ValkData, remoto: ValkData): Val
   const pb = normalizarProtocolo(base.protocolo);
   const pl = normalizarProtocolo(local.protocolo);
   const pr = normalizarProtocolo(remoto.protocolo);
-  const prot = { ...pl };
+  const prot = { ...pr, ...pl };
   for (const nome of LISTAS_PROTOCOLO) {
     const porId = (l: { id: string }[]) => new Map(l.map((x) => [x.id, x]));
     (prot as unknown as Record<string, unknown[]>)[nome] = mesclarMapa(

@@ -81,6 +81,33 @@ export interface SemanaCaderno extends ItemCaderno {
   notas: string;
 }
 
+/**
+ * VOD local (arquivo de vídeo no PC da pessoa, aberto pelo ValkTac). O vídeo nunca sai do PC:
+ * aqui ficam só o nome e a impressão digital, que acha o arquivo de novo mesmo renomeado ou movido.
+ */
+export interface VodCaderno extends ItemCaderno {
+  nome: string;
+  /** Caminho dentro da pasta escolhida (ex.: "VALORANT/2026-12-19/partida.mp4"). */
+  caminho: string;
+  tamanho: number;
+  /** SHA-256 do tamanho + primeiro e último MB do arquivo (hex). */
+  digital: string;
+  /** Dia da gravação (AAAA-MM-DD), pela data do arquivo. */
+  data: string;
+  duracao: number;
+  mapa: string;
+  notas: string;
+}
+
+/** Marcação num VOD: segundo do vídeo, tipo e texto curto. Lista própria para mesclar marcação a marcação. */
+export interface MarcaCaderno extends ItemCaderno {
+  vod: string;
+  t: number;
+  /** leak | padrao | pulou | lineup | acerto */
+  tipo: string;
+  texto: string;
+}
+
 export interface ConfigCaderno {
   funcao_principal: string;
   funcao_secundaria: string;
@@ -93,6 +120,8 @@ export interface Protocolo {
   leaks: LeakCaderno[];
   funcao: FuncaoCaderno[];
   semanal: SemanaCaderno[];
+  vods: VodCaderno[];
+  marcas: MarcaCaderno[];
   config: ConfigCaderno;
 }
 
@@ -111,17 +140,20 @@ export function integracaoValida(bruto: unknown): IntegracaoValkTac {
   return { ativo: b.ativo === true, vod: b.vod !== false };
 }
 
-export const LISTAS_PROTOCOLO = ["diario", "lineups", "leaks", "funcao", "semanal"] as const;
+export const LISTAS_PROTOCOLO = ["diario", "lineups", "leaks", "funcao", "semanal", "vods", "marcas"] as const;
 
 export function protocoloVazio(): Protocolo {
-  return { diario: [], lineups: [], leaks: [], funcao: [], semanal: [], config: { funcao_principal: "", funcao_secundaria: "", agente: "" } };
+  return { diario: [], lineups: [], leaks: [], funcao: [], semanal: [], vods: [], marcas: [], config: { funcao_principal: "", funcao_secundaria: "", agente: "" } };
 }
 
-/** Garante a forma do campo, descartando o que não tiver id de texto. Campos desconhecidos são mantidos. */
+/**
+ * Garante a forma do campo, descartando o que não tiver id de texto.
+ * Campos que esta versão não conhece são mantidos, para uma versão nova do ValkTac não perder dados ao passar por esta.
+ */
 export function normalizarProtocolo(bruto: unknown): Protocolo {
-  const p = protocoloVazio();
-  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return p;
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return protocoloVazio();
   const b = bruto as Record<string, unknown>;
+  const p = { ...b, ...protocoloVazio() } as Protocolo;
   for (const k of LISTAS_PROTOCOLO) {
     const l = b[k];
     if (Array.isArray(l)) (p as unknown as Record<string, unknown[]>)[k] = l.filter((x) => x && typeof x === "object" && typeof (x as { id?: unknown }).id === "string");
