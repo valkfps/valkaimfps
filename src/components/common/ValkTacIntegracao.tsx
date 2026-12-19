@@ -10,7 +10,7 @@ export default function ValkTacIntegracao() {
   const d = getDados();
   const { ativo, vod } = d.valktac;
   const p = d.protocolo;
-  const total = p.diario.length + p.lineups.length + p.leaks.length + p.funcao.length + p.semanal.length;
+  const total = p.diario.length + p.lineups.length + p.leaks.length + p.funcao.length + p.semanal.length + p.marcas.length;
   const sync = !!configNuvem();
 
   const mudar = (campo: "ativo" | "vod", valor: boolean) =>
