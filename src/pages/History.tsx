@@ -11,7 +11,7 @@ import Header from "@/components/layout/Header";
 import ListaPorDia from "@/components/common/ListaPorDia";
 import { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
-import { URL_VALKTAC } from "@/data/protocolo";
+import { URL_VALKTAC, type DiaCaderno } from "@/data/protocolo";
 import { getDados } from "@/data/store";
 
 const CHAVE_PERIODO = "valkaim-historico-periodo";
@@ -64,6 +64,12 @@ const ABAS: { id: Aba; nome: string; ativa: string }[] = [
   { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
   { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
 ];
+
+
+/** Mapa, lado e função da nota do caderno; com a lista de jogos, mapa e lado vão na linha "Jogos revisados". */
+function cabecalhoCaderno(c: DiaCaderno): string {
+  return (c.partidas?.length ? [c.funcao] : [c.mapa, c.lado, c.funcao]).filter(Boolean).join(" · ");
+}
 
 export default function History() {
   const [params, setParams] = useSearchParams();
@@ -426,7 +432,7 @@ export default function History() {
                       <div key={c.id} className="bg-purple-500/5 border border-purple-500/30 px-4 py-3 rounded-lg text-sm space-y-1 break-words">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-purple-400">
-                            Caderno do ValkTac{[c.mapa, c.lado, c.funcao].filter(Boolean).length ? ` · ${[c.mapa, c.lado, c.funcao].filter(Boolean).join(' · ')}` : ''}
+                            Caderno do ValkTac{cabecalhoCaderno(c) ? ` · ${cabecalhoCaderno(c)}` : ''}
                           </span>
                           <a
                             href={`${URL_VALKTAC}/caderno/#dia-${c.data}`}
@@ -437,6 +443,9 @@ export default function History() {
                             Abrir no ValkTac
                           </a>
                         </div>
+                        {c.partidas?.length ? (
+                          <p><span className="text-muted-foreground">Jogos revisados: </span>{c.partidas.map((x) => `Jogo ${x.jogo}: ${[x.mapa, (x.lado ?? '').toLowerCase()].filter(Boolean).join(' ')}`).join(' · ')}</p>
+                        ) : null}
                         {c.padrao && <p><span className="text-muted-foreground">Padrão que repito: </span>{c.padrao}</p>}
                         {c.pulou && <p><span className="text-muted-foreground">Função que pulei: </span>{c.pulou}</p>}
                         {c.drill && <p><span className="text-muted-foreground">Drill de hoje: </span>{c.drill}</p>}
