@@ -18,12 +18,27 @@ export interface ItemCaderno {
 }
 
 /** Nota do dia (#daily-notes do protocolo). */
-export interface DiaCaderno extends ItemCaderno {
-  data: string;
+/** Um jogo revisado na nota do dia: o protocolo pede 2 (defesa de um, ataque de outro), em mapas que podem ser diferentes. */
+export interface PartidaCaderno {
+  /** Letra do jogo: A, B, C... */
+  jogo: string;
   mapa: string;
   lado: string;
+}
+
+export interface DiaCaderno extends ItemCaderno {
+  data: string;
+  /**
+   * Jogos revisados, cada um com mapa e lado. Opcional: notas antigas não têm.
+   * Quem grava `partidas` também grava `mapa`, `lado` e `jogos` como resumo (ex.: "Haven, Sunset").
+   */
+  partidas?: PartidaCaderno[];
+  /** Resumo dos mapas (ex.: "Haven, Sunset"). */
+  mapa: string;
+  /** Resumo dos lados (ex.: "Defesa, Ataque"). */
+  lado: string;
   funcao: string;
-  /** Quais jogos revisou (ex.: "Jogo A defesa, Jogo B ataque"). */
+  /** Resumo dos jogos revisados (ex.: "Jogo A: Haven defesa · Jogo B: Sunset ataque"). */
   jogos: string;
   /** As 3 linhas: padrão que repito, função que pulei, drill de hoje. */
   padrao: string;
