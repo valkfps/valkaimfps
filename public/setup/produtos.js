@@ -43,6 +43,18 @@ window.SETUP_PRODUTOS = [
     lojas: [{ loja: "mercadolivre", url: "https://meli.la/21kuJsE" }, { loja: "amazon", url: "https://link.amazon/B03Y95HWJ" }]
   },
   {
+    id: "kysona-jupiter-v2-ultra",
+    imagem: "/setup/img/kysona-jupiter-v2-ultra.webp",
+    nome: "Kysona Jupiter V2 Ultra",
+    categoria: "mouse",
+    selo: "custo-beneficio",
+    specs: ["61 g", "Formato do Viper V4 Pro", "PAW3950, até 8000 Hz", "Cliques mecânicos"],
+    veredito: "O formato do Viper V4 Pro por uma fração do preço. Usei como mouse principal por 6 dias e no KovaaK's ele jogou praticamente igual ao meu Superstrike.",
+    contra: "O receptor é USB-A e o cabo é USB-A para USB-C: para deixar o receptor no cabo, perto do mouse, precisa de um adaptador que não vem na caixa. O software, GearHub, roda no navegador. Nos flicks o Superstrike ainda ganhou.",
+    lojas: [{ loja: "aliexpress", url: "https://s.click.aliexpress.com/e/_c34kyP0c", nota: "loja oficial Kysona" }, { loja: "oficial", url: "https://shop.kysona.com/products/jupiter-v2-ultra-lightweight-wireless-gaming-mouse" }],
+    provisorio: true
+  },
+  {
     id: "aula-win60-he",
     imagem: "/setup/img/aula-win60-he.webp",
     nome: "Aula Win60 HE",

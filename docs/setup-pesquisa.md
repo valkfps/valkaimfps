@@ -14,6 +14,7 @@ Status: `rascunho` (escrito pelo Claude) → `aprovado` (Valk leu) → `no ar`.
 | arzopa-z1c | aprovado (09/12) | [Arzopa](https://www.arzopa.com/blogs/guide/arzopa-z1c-portable-monitor-review), Proshop | **60 Hz**, 1080p IPS, ~770 g, 2× USB-C + mini HDMI. Não confundir com Z1FC (144 Hz). |
 | fifine-am8 | aprovado (09/12) | [TechPowerUp](https://techpowerup.com/review/fifine-ampligame-am8/single-page.html) | dinâmico, USB-C + XLR, cardioide; botões só funcionam no USB; corpo de plástico. |
 | hollyland-lark-a1-duo | aprovado (09/12) | Wex, Markertek | 2 TX + RX USB-C, ~9 h por TX, estojo carregador; 3 níveis de redução de ruído. |
+| kysona-jupiter-v2-ultra | rascunho (30/12) | descrição do vídeo 016 (Valk), [EloShapes](https://www.eloshapes.com/mouse/compare?p=kysona-jupiter-v2-ultra-vs.-razer-viper-v4-pro-vs.-kysona-jupiter-ultra), [site oficial](https://shop.kysona.com/products/jupiter-v2-ultra-lightweight-wireless-gaming-mouse) | Enviado pela Kysona, sem pagamento. PAW3950, 8000 Hz, 61 g na balança do Valk, cliques mecânicos, receptor USB-A e cabo USB-A→USB-C, sem o adaptador para ligar o receptor na ponta do cabo (corrigido pelo Valk em 30/12). KovaaK's 24–25/12 × Superstrike: mediana das diferenças −1,7% em 15 cenários; flicks (SmallFlicks, VarClick) piores. |
 
 ## Links de afiliado
 
@@ -32,3 +33,4 @@ Status: `rascunho` (escrito pelo Claude) → `aprovado` (Valk leu) → `no ar`.
 | 2026-12-09 | Arzopa Z1C | ML | R$ 629 |
 | 2026-12-09 | Fifine AM8 | ML | R$ 340,90 |
 | 2026-12-09 | Hollyland Lark A1 Duo | ML | R$ 393,60 (de R$ 625) |
+| 2026-12-29 | Kysona Jupiter V2 Ultra | AliExpress (loja oficial) | R$ 254 + R$ 53 de imposto |
