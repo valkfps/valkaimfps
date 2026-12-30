@@ -50,7 +50,8 @@ window.SETUP_PRODUTOS = [
     selo: "custo-beneficio",
     specs: ["61 g", "Formato do Viper V4 Pro", "PAW3950, até 8000 Hz", "Cliques mecânicos"],
     veredito: "O formato do Viper V4 Pro por uma fração do preço. Usei como mouse principal por 6 dias e no KovaaK's ele jogou praticamente igual ao meu Superstrike.",
-    contra: "O receptor é USB-A e o cabo é USB-A para USB-C: para deixar o receptor no cabo, perto do mouse, precisa de um adaptador que não vem na caixa. O software, GearHub, roda no navegador. Nos flicks o Superstrike ainda ganhou.",
+    contra: "O receptor é USB-A e o cabo é USB-A para USB-C: para deixar o receptor no cabo, perto do mouse, precisa de um adaptador que não vem na caixa. O software, GearHub, roda no navegador. Nos cenários que dependem do clique o Superstrike ainda sai um pouco na frente, porque o clique dele responde mais rápido.",
+    video: "https://youtu.be/yOVTN0jGt1I",
     lojas: [{ loja: "aliexpress", url: "https://s.click.aliexpress.com/e/_c34kyP0c", nota: "loja oficial Kysona" }, { loja: "oficial", url: "https://shop.kysona.com/products/jupiter-v2-ultra-lightweight-wireless-gaming-mouse" }],
     provisorio: true
   },
