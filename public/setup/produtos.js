@@ -53,7 +53,6 @@ window.SETUP_PRODUTOS = [
     contra: "O receptor é USB-A e o cabo é USB-A para USB-C: para deixar o receptor no cabo, perto do mouse, precisa de um adaptador que não vem na caixa. O software, GearHub, roda no navegador. Nos cenários que dependem do clique o Superstrike ainda sai um pouco na frente, porque o clique dele responde mais rápido.",
     video: "https://youtu.be/yOVTN0jGt1I",
     lojas: [{ loja: "aliexpress", url: "https://s.click.aliexpress.com/e/_c34kyP0c", nota: "loja oficial Kysona" }, { loja: "oficial", url: "https://shop.kysona.com/products/jupiter-v2-ultra-lightweight-wireless-gaming-mouse" }],
-    provisorio: true
   },
   {
     id: "aula-win60-he",
